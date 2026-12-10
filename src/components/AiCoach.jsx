@@ -38,7 +38,7 @@ const AiCoach = () => {
     try {
       const response = await generateChatResponse(userMsg, user);
       setMessages(prev => [...prev, { role: 'bot', text: response }]);
-    } catch (err) {
+    } catch {
       setMessages(prev => [...prev, { role: 'bot', text: "Systems are heavy today. Try again in a minute, Athlete." }]);
     } finally {
       setLoading(false);
