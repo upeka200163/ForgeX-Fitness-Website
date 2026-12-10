@@ -67,7 +67,7 @@ const PRO_TIPS = [
   { title: 'Warm-up First', text: 'A 5-10 min dynamic warm-up prevents tears and improves performance.', icon: Flame },
 ];
 
-const SectionHeader = ({ title, subtitle, icon: Icon }) => (
+const SectionHeader = ({ title, subtitle }) => (
   <div className="flex flex-col mb-10">
     <div className="flex items-center gap-3 mb-2">
       <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">

@@ -162,8 +162,7 @@ const Dashboard = () => {
   const [workoutTimer, setWorkoutTimer] = React.useState(0);
   const [joinedSessions, setJoinedSessions] = React.useState({ 3: true });
   const [reminders, setReminders] = React.useState({ 3: true });
-  const [confirmingSessionId, setConfirmingSessionId] = React.useState(null);
-  const [reminderTime, setReminderTime] = React.useState('15');
+  const [confirmingSessionId] = React.useState(null);
   const [isCalendarOpen, setIsCalendarOpen] = React.useState(false);
   const [isFullScheduleOpen, setIsFullScheduleOpen] = React.useState(false);
   const [viewDate, setViewDate] = React.useState(new Date(2026, 4, 1)); // Default to May 2026
@@ -173,7 +172,7 @@ const Dashboard = () => {
   // Pulse Simulation
   React.useEffect(() => {
     const interval = setInterval(() => {
-      setLivePulse(prev => {
+      setLivePulse(() => {
         const base = isSyncing ? 110 : 70;
         const variation = Math.floor(Math.random() * 20);
         return base + variation;
@@ -281,16 +280,6 @@ const Dashboard = () => {
   const toggleReminder = (id) => {
     setReminders(prev => ({ ...prev, [id]: !prev[id] }));
   };
-
-  const handleConfirmReservation = (id, wantReminder) => {
-    setJoinedSessions(prev => ({ ...prev, [id]: true }));
-    if (wantReminder) {
-      setReminders(prev => ({ ...prev, [id]: true }));
-    }
-    setConfirmingSessionId(null);
-  };
-
-  const toggleCalendar = () => setIsCalendarOpen(!isCalendarOpen);
 
   if (!user) return null;
 
@@ -824,7 +813,7 @@ const Dashboard = () => {
                           return a.requiredXP - b.requiredXP;
                         });
 
-                        return sortedBadges.map((badge, i) => (
+                        return sortedBadges.map((badge) => (
                           <motion.div
                             key={badge.id}
                             whileHover={badge.active ? { scale: 1.05, x: 5 } : {}}
