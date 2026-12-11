@@ -99,7 +99,7 @@ const AiCoach = () => {
                     </div>
                   </div>
                 </div>
-                <button onClick={handleClose} className="p-2 hover:bg-white/5 rounded-full transition-colors">
+                <button onClick={handleClose} aria-label="Close chat" className="p-2 hover:bg-white/5 rounded-full transition-colors">
                   <X className="w-5 h-5 text-white/40" />
                 </button>
               </div>
@@ -161,6 +161,7 @@ const AiCoach = () => {
                   />
                   <button 
                     onClick={handleSend}
+                    aria-label="Send message"
                     disabled={!input.trim() || loading}
                     className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-black hover:bg-amber-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
