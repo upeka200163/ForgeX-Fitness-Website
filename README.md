@@ -1,67 +1,244 @@
-# ForgeX Fitness - Premium Fitness Website
+<div align="center">
 
-ForgeX is a modern, high-end fitness center promotional website built for performance, luxury aesthetics, and user engagement. It features a complete Dark/Light mode system, interactive program discovery, and premium animations.
+# 🔥 ForgeX Fitness
 
-## 🚀 Features
+### Forge Your Best Self — a premium fitness platform with AI coaching, class scheduling and progress tracking
 
-- **🌓 Persistent Dark/Light Mode**: Full theme support with manual toggle and local persistence.
-- **🔍 Interactive Services**: Search and filter through elite training programs with a custom-engineered carousel.
-- **🎭 Premium Animations**: Integrated `framer-motion` for staggered reveals and scroll-triggered entrance across all sections.
-- **📋 Advanced Form Handling**: Professional lead generation via `react-hook-form` with real-time validation and success feedback.
-- **📱 Fully Responsive**: Optimized for seamless viewing on mobile, tablet, and desktop devices.
-- **🌐 Mock API Integrated**: Scalable architecture for dynamic content fetching and loading states.
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel)](https://forge-x-fitness-website.vercel.app/)
+[![CI](https://img.shields.io/github/actions/workflow/status/upeka200163/ForgeX-Fitness-Website/ci.yml?branch=main&style=for-the-badge&label=CI&logo=githubactions&logoColor=white)](https://github.com/upeka200163/ForgeX-Fitness-Website/actions)
+[![Figma](https://img.shields.io/badge/Design-Figma-F24E1E?style=for-the-badge&logo=figma&logoColor=white)](https://www.figma.com/proto/48n3ngMXfR4CIYS1YkrCfh/Untitled?page-id=0%3A1&node-id=118-199&viewport=-1153%2C-136%2C0.86&t=0duhXXHyAbfHwmBA-1&scaling=min-zoom&content-scaling=fixed)
+
+![React](https://img.shields.io/badge/React_19-61DAFB?style=flat-square&logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
+![Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white)
+![Framer Motion](https://img.shields.io/badge/Framer_Motion-0055FF?style=flat-square&logo=framer&logoColor=white)
+
+[**Live Demo**](https://forge-x-fitness-website.vercel.app/) · [**Features**](#-features) · [**Getting Started**](#-getting-started) · [**Environment**](#-environment-variables) · [**Project Structure**](#-project-structure)
+
+</div>
+
+---
+
+## 📖 Overview
+
+**ForgeX Fitness** started as a high-end promotional website for a fitness center and has grown into a full single-page application. Visitors get a polished, animated landing page; registered members unlock a personal **dashboard** with XP, badges and a leaderboard, a **class calendar**, **guided workouts**, **progress charts**, a **fitness knowledge base**, an **AI workout & nutrition planner** and **ForgeBot**, an AI fitness coach.
+
+Authentication and data storage are handled by **Supabase**, and AI features are powered by **Google Gemini**.
+
+---
+
+## ✨ Features
+
+### 🌐 Public Website
+
+| Section | Highlights |
+| :--- | :--- |
+| **Hero, Stats & Marquee** | Animated entrance, key numbers and a scrolling brand ticker |
+| **About** | Brand story with team imagery |
+| **Services** | Searchable and filterable training programs in a custom Swiper carousel |
+| **Pricing** | Membership plans |
+| **Trainers & Testimonials** | Trainer cards and a testimonial slider |
+| **Contact** | Lead form built with `react-hook-form` with real-time validation and success feedback |
+| **Theme** | Dark / Light mode with a manual toggle, persisted between visits |
+
+### 🤖 AI Features
+
+| Feature | Details |
+| :--- | :--- |
+| **AI Planner** (`/ai-planner`) | A 4-step wizard (*Personal Info → Your Goals → Training → Diet & Nutrition*) that asks for goals, fitness level, days per week, equipment, diet type and allergies, then generates a personalized plan with a **daily macro split**. The plan can be **printed or saved as PDF**, and wizard progress is remembered if you leave and return |
+| **ForgeBot** | Floating AI coach available to signed-in members. Falls back to motivational messages when the AI is unavailable |
+| **Resilient AI calls** | The Gemini service tries a chain of models (`gemini-2.0-flash` → `2.0-flash-lite` → `1.5-flash` → `1.5-flash-8b` → `1.5-pro`) with retry handling for rate limits and blocked responses |
+
+### 🏋️ Member Area *(requires sign-in)*
+
+| Page | What you get |
+| :--- | :--- |
+| **Dashboard** (`/dashboard`) | XP and level system, **achievement badges** (*Rookie Lifter, Consistent King, Heavy Lifter, Goal Crusher, Sleep Master, Hydration Hero, Forge Legend*), top-5 **leaderboard** (real members shown alongside sample competitors), live workout sync toggle (*Start / End Workout*), training schedule and a live gym-traffic widget |
+| **Classes** (`/classes`) | Class schedule (*HIIT Extreme, Core Power, Yoga Flow, Crossfit WOD*), coach selection, and an **Elite Calendar** with monthly and weekly views |
+| **Workouts** (`/workouts`) | Guided routines (*Push Day, Pull Day, Leg Day, Core Crusher*) with duration, level and target muscles. Completed workouts are **saved to Supabase** |
+| **Progress** (`/progress`) | **Weight Journey** area chart, **Body Fat Reduction** bar chart and a *Recent Activity* history loaded from your saved workouts |
+| **Knowledge** (`/knowledge`) | Fitness knowledge base across *Nutrition, Training, Recovery and Lifestyle*, including foods to eat and to avoid |
+| **Settings** (`/settings`) | Personal info, notification preferences and account danger-zone actions |
+
+### ⚙️ Under the Hood
+
+- 🔐 **Authentication**: email and password sign-up / sign-in via Supabase Auth, with protected routes
+- ⚡ **Performance**: route-level code splitting (`React.lazy` + `Suspense`) and optimized WebP images
+- ♿ **Accessibility**: labelled icon buttons and alt text on images
+- 🔎 **SEO**: meta description, Open Graph and Twitter card tags
+- 📱 **Responsive**: designed for mobile, tablet and desktop
+- ✅ **CI**: every push and pull request runs lint and build on GitHub Actions
+
+---
 
 ## 🛠️ Tech Stack
 
-- **Framework**: [React](https://reactjs.org/) (v19)
-- **Bundler**: [Vite](https://vitejs.dev/)
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
-- **Carousel**: [Swiper.js](https://swiperjs.com/)
-- **Animations**: [Framer Motion](https://www.framer.com/motion/)
-- **Forms**: [React Hook Form](https://react-hook-form.com/)
+| Layer | Technology |
+| :--- | :--- |
+| **Framework** | [React 19](https://react.dev/) + [React Router 7](https://reactrouter.com/) |
+| **Build tool** | [Vite](https://vitejs.dev/) |
+| **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) |
+| **Animation** | [Framer Motion](https://www.framer.com/motion/) |
+| **Charts** | [Recharts](https://recharts.org/) |
+| **Carousel** | [Swiper](https://swiperjs.com/) |
+| **Forms** | [React Hook Form](https://react-hook-form.com/) |
+| **Icons** | [Lucide React](https://lucide.dev/) |
+| **Backend as a Service** | [Supabase](https://supabase.com/) (Auth + Postgres) |
+| **AI** | [Google Gemini](https://ai.google.dev/) via `@google/generative-ai` |
+| **Tooling** | ESLint 9, GitHub Actions |
 
-## 📦 Getting Started
+---
+
+## 🚀 Getting Started
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) (v18.x or higher)
-- [npm](https://www.npmjs.com/)
+- [Node.js](https://nodejs.org/) **20 or newer**
+- npm (included with Node.js)
+- A free [Supabase](https://supabase.com/) project *(for sign-in and saved data)*
+- A [Google Gemini API key](https://aistudio.google.com/app/apikey) *(for AI features)*
 
 ### Installation
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/upeka200163/ForgeX-Fitness-Website.git
-   ```
-
-2. Navigate to the project directory:
-   ```bash
-   cd ForgeX
-   ```
-
-3. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-### Development
-
-Run the development server:
 ```bash
+# 1. Clone the repository
+git clone https://github.com/upeka200163/ForgeX-Fitness-Website.git
+cd ForgeX-Fitness-Website
+
+# 2. Install dependencies
+npm install
+
+# 3. Create your environment file
+cp .env.example .env          # on Windows PowerShell: Copy-Item .env.example .env
+
+# 4. Add your keys to .env, then start the dev server
 npm run dev
 ```
 
-### Build
+Open the URL printed in the terminal (usually `http://localhost:5173`).
 
-Build the production-ready application:
-```bash
-npm run build
-```
+### Available Scripts
 
-## 🔗 Resources
-
-- **Live Link**: [View Project on Vercel](https://forge-x-fitness-website.vercel.app/)
-- **Figma Design**: [View Design Template](https://www.figma.com/proto/48n3ngMXfR4CIYS1YkrCfh/Untitled?page-id=0%3A1&node-id=118-199&viewport=-1153%2C-136%2C0.86&t=0duhXXHyAbfHwmBA-1&scaling=min-zoom&content-scaling=fixed)
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Create an optimized production build in `dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint |
 
 ---
-Developed with ❤️ for ForgeX Fitness.
+
+## 🔑 Environment Variables
+
+Create a `.env` file in the project root (see [`.env.example`](.env.example)):
+
+| Variable | Required for | Where to find it |
+| :--- | :--- | :--- |
+| `VITE_SUPABASE_URL` | Sign-in, saved workouts, leaderboard | Supabase → Project Settings → API |
+| `VITE_SUPABASE_ANON_KEY` | Sign-in, saved workouts, leaderboard | Supabase → Project Settings → API |
+| `VITE_GEMINI_API_KEY` | AI Planner and ForgeBot | [Google AI Studio](https://aistudio.google.com/app/apikey) |
+
+> [!WARNING]
+> Variables starting with `VITE_` are **bundled into the browser build and visible to anyone**. Use a Gemini key with usage limits or restrictions, never a sensitive or billing-critical one. For a production deployment, move AI calls behind a server-side proxy (for example a serverless function).
+
+> [!NOTE]
+> Without the Supabase variables the landing page still loads, but sign-in and registration show a clear "Supabase is not configured" message.
+
+### Supabase setup
+
+The app uses **Supabase Auth** plus two tables:
+
+| Table | Used for | Columns the app reads or writes |
+| :--- | :--- | :--- |
+| `profiles` | Member profile, XP, level, badges, leaderboard (one row per auth user, `id` = auth user id) | `id`, `full_name`, `points`, `level`, `badges`, `streak`, `workouts_completed`, `total_hours`, `calories_burned`, `current_weight`, `updated_at` |
+| `workouts` | Saved workout history shown in Progress | `user_id`, `title`, `type`, `duration`, `calories`, `date` |
+
+Enable **Row Level Security** on both tables and add policies so users can only read and write their own rows (the leaderboard needs read access to public profile fields).
+
+---
+
+## 📂 Project Structure
+
+```text
+ForgeX-Fitness-Website/
+├── .github/workflows/ci.yml     # Lint + build on every push / PR
+├── public/img/                  # Optimized WebP images and logo
+├── src/
+│   ├── components/              # Navbar, Hero, Services, Pricing, Trainers, Contact,
+│   │                            # AiCoach (ForgeBot), Sidebar, TrafficTracker, ...
+│   ├── context/                 # AuthContext (Supabase auth), ThemeContext (dark/light)
+│   ├── lib/supabase.js          # Supabase client + configuration check
+│   ├── pages/                   # LandingPage, Register, Dashboard, Classes, Workouts,
+│   │                            # Progress, Settings, FitnessKnowledge, AiPlanner
+│   ├── services/
+│   │   ├── api.js               # Mock API for landing-page content
+│   │   └── geminiService.js     # Gemini client with model fallback and retries
+│   ├── App.jsx                  # Routes, lazy loading, protected routes
+│   ├── main.jsx                 # App entry point
+│   └── index.css                # Tailwind v4 theme (brand color #D3A523)
+├── .env.example                 # Environment variable template
+├── SECURITY.md                  # Security policy
+├── eslint.config.js
+├── vite.config.js
+└── package.json
+```
+
+---
+
+## 🧭 Routes
+
+| Route | Access | Page |
+| :--- | :--- | :--- |
+| `/` | Public | Landing page |
+| `/register` | Public | Sign up / sign in |
+| `/ai-planner` | Public | AI workout & nutrition planner |
+| `/dashboard` | 🔒 Members | Dashboard |
+| `/classes` | 🔒 Members | Class schedule and calendar |
+| `/workouts` | 🔒 Members | Guided workouts |
+| `/progress` | 🔒 Members | Progress charts and history |
+| `/knowledge` | 🔒 Members | Fitness knowledge base |
+| `/settings` | 🔒 Members | Account settings |
+
+Unauthenticated visitors who open a member route are redirected to `/register`.
+
+---
+
+## 🌍 Deployment
+
+The project is deployed on **Vercel**. To deploy your own copy:
+
+1. Import the repository into Vercel (framework preset: **Vite**).
+2. Add the three environment variables above in *Project Settings → Environment Variables*.
+3. Because the app is a single-page app with client-side routing, make sure deep links such as `/dashboard` fall back to `index.html` (Vercel's Vite preset handles this).
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome.
+
+1. Fork the repository and create a branch: `git checkout -b feature/your-feature`
+2. Make your changes and run `npm run lint` and `npm run build`
+3. Commit with a clear message (for example `feat: add class reservations`)
+4. Push and open a Pull Request. CI will run lint and build automatically
+
+To report a security issue, please follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
+
+---
+
+## 👤 Author
+
+**Upeka Mahanama**
+Software Engineering undergraduate, NSBM Green University · Sri Lanka
+
+[![GitHub](https://img.shields.io/badge/GitHub-upeka200163-181717?style=flat-square&logo=github)](https://github.com/upeka200163)
+
+<div align="center">
+
+⭐ If you like this project, consider giving it a star!
+
+*Developed with ❤️ for ForgeX Fitness.*
+
+</div>
