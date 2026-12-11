@@ -150,11 +150,13 @@ const Navbar = () => {
 
           {/* Mobile Toggle */}
           <div className="lg:hidden flex items-center gap-4 relative z-[60]">
-            <button onClick={toggleTheme} className="p-2 rounded-full text-black dark:text-white">
+            <button onClick={toggleTheme} aria-label="Toggle theme" className="p-2 rounded-full text-black dark:text-white">
               <ThemeIcon isDarkMode={isDarkMode} />
             </button>
             <button
               onClick={() => setIsOpen(!isOpen)}
+              aria-label={isOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isOpen}
               className="text-black dark:text-light hover:text-primary transition-colors focus:outline-none"
             >
               {isOpen ? (
