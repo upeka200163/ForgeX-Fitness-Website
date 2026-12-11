@@ -228,10 +228,6 @@ To report a security issue, please follow [SECURITY.md](SECURITY.md) instead of 
 
 ---
 
-## 👤 Author
-
-**Upeka Mahanama**
-Software Engineering undergraduate, NSBM Green University · Sri Lanka
 
 [![GitHub](https://img.shields.io/badge/GitHub-upeka200163-181717?style=flat-square&logo=github)](https://github.com/upeka200163)
 
