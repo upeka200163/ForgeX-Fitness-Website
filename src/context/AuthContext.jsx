@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { supabase } from '../lib/supabase';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 const AuthContext = createContext();
 
@@ -63,6 +63,9 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (userData) => {
+    if (!isSupabaseConfigured) {
+      throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your .env file.');
+    }
     setLoading(true);
     const { data, error } = await supabase.auth.signUp({
       email: userData.email,
@@ -89,6 +92,9 @@ export const AuthProvider = ({ children }) => {
   };
 
   const login = async (email, password) => {
+    if (!isSupabaseConfigured) {
+      throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your .env file.');
+    }
     setLoading(true);
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
