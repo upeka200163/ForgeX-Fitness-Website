@@ -1,5 +1,10 @@
 const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 
+// Informational logs are shown in development only.
+const debug = (...args) => {
+  if (import.meta.env.DEV) console.log(...args);
+};
+
 // Only models confirmed working for this API key
 const ENDPOINTS = [
   { url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent', label: 'gemini-2.0-flash' },
@@ -69,7 +74,7 @@ export const generateFitnessPlan = async (userData) => {
     throw new Error('Gemini API Key is missing. Please ensure VITE_GEMINI_API_KEY is set in your .env file and restart the dev server.');
   }
   
-  console.log('[Gemini] Starting generation with key prefix:', API_KEY.substring(0, 8));
+  debug('[Gemini] Starting plan generation...');
 
   const body = {
     contents: [{ role: 'user', parts: [{ text: buildPrompt(userData) }] }],
@@ -85,7 +90,7 @@ export const generateFitnessPlan = async (userData) => {
   for (const { url, label } of shuffledEndpoints) {
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
-        console.log(`[Gemini] Requesting ${label} (Attempt ${attempt}/2)...`);
+        debug(`[Gemini] Requesting ${label} (Attempt ${attempt}/2)...`);
         
         const res = await fetch(`${url}?key=${API_KEY}`, {
           method: 'POST',
@@ -118,7 +123,7 @@ export const generateFitnessPlan = async (userData) => {
           break;
         }
 
-        console.log(`[Gemini] Success!`);
+        debug('[Gemini] Success!');
         return parseJSON(text);
 
       } catch (err) {
