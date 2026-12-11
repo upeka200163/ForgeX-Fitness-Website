@@ -7,21 +7,21 @@ const Trainers = () => {
       name: "LAHIRU MADUSHAN",
       role: "HEAD COACH",
       specialty: "Crossfit & Strength",
-      image: "/img/trainer1.jpg",
+      image: "/img/trainer1.webp",
       position: "object-center"
     },
     {
       name: "NADEESHA SILVA",
       role: "SENIOR TRAINER",
       specialty: "HIIT & Flexibility",
-      image: "/img/trainer2.jpg",
+      image: "/img/trainer2.webp",
       position: "object-top"
     },
     {
       name: "KAMAL PERERA",
       role: "NUTRITIONIST",
       specialty: "Bodybuilding & Diet",
-      image: "/img/gym man.png",
+      image: "/img/gym-man.webp",
       position: "object-center"
     }
   ];
@@ -77,6 +77,8 @@ const Trainers = () => {
                 <img 
                   src={trainer.image} 
                   alt={trainer.name} 
+                  loading="lazy"
+                  decoding="async"
                   className={`w-full h-full object-cover ${trainer.position || 'object-center'} grayscale group-hover:grayscale-0 transition-all duration-1000 group-hover:scale-110 opacity-60 group-hover:opacity-100`}
                 />
               </div>

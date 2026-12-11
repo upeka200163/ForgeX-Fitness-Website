@@ -20,7 +20,7 @@ const Hero = () => {
     <div className="relative h-screen w-full flex items-center overflow-hidden">
       <div className="absolute inset-0 w-full h-full">
         <img 
-          src="/img/background.png" 
+          src="/img/background.webp" 
           alt="Premium Fitness Gym" 
           className="w-full h-full object-cover object-[center_15%]"
         />
