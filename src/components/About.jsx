@@ -100,8 +100,10 @@ const About = () => {
             ></div>
 
             <img 
-              src="/img/gym man.png" 
+              src="/img/gym-man.webp" 
               alt="ForgeX Team Member" 
+              loading="lazy"
+              decoding="async"
               className="relative z-10 w-full sm:w-[90%] md:w-[110%] max-w-[650px] h-auto object-contain drop-shadow-[0_40px_80px_rgba(0,0,0,0.8)]"
             />
           </motion.div>

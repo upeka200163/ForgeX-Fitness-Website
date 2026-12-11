@@ -1,34 +1,40 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LandingPage from './pages/LandingPage';
-import AiPlanner from './pages/AiPlanner';
-import Register from './pages/Register';
-import Dashboard from './pages/Dashboard';
-import Classes from './pages/Classes';
-import Workouts from './pages/Workouts';
-import Progress from './pages/Progress';
-import Settings from './pages/Settings';
-import AiCoach from './components/AiCoach';
-import FitnessKnowledge from './pages/FitnessKnowledge';
+
+// Route-level code splitting: these pages are loaded only when visited.
+const AiPlanner = lazy(() => import('./pages/AiPlanner'));
+const Register = lazy(() => import('./pages/Register'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Classes = lazy(() => import('./pages/Classes'));
+const Workouts = lazy(() => import('./pages/Workouts'));
+const Progress = lazy(() => import('./pages/Progress'));
+const Settings = lazy(() => import('./pages/Settings'));
+const FitnessKnowledge = lazy(() => import('./pages/FitnessKnowledge'));
+const AiCoach = lazy(() => import('./components/AiCoach'));
+
+const PageLoader = () => (
+  <div className="min-h-screen bg-black flex items-center justify-center">
+    <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+  </div>
+);
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
   
-  if (loading) return (
-    <div className="min-h-screen bg-black flex items-center justify-center">
-      <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-    </div>
-  );
+  if (loading) return <PageLoader />;
   
   if (!user) return <Navigate to="/register" replace />;
   
   return (
     <>
       {children}
-      <AiCoach />
+      <Suspense fallback={null}>
+        <AiCoach />
+      </Suspense>
     </>
   );
 };
@@ -38,6 +44,7 @@ function App() {
     <ThemeProvider>
       <AuthProvider>
         <BrowserRouter>
+          <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/ai-planner" element={<AiPlanner />} />
@@ -73,6 +80,7 @@ function App() {
               </ProtectedRoute>
             } />
           </Routes>
+          </Suspense>
         </BrowserRouter>
       </AuthProvider>
     </ThemeProvider>
