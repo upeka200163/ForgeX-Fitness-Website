@@ -229,8 +229,6 @@ To report a security issue, please follow [SECURITY.md](SECURITY.md) instead of 
 ---
 
 
-[![GitHub](https://img.shields.io/badge/GitHub-upeka200163-181717?style=flat-square&logo=github)](https://github.com/upeka200163)
-
 <div align="center">
 
 ⭐ If you like this project, consider giving it a star!
