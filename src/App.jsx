@@ -3,6 +3,8 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LandingPage from './pages/LandingPage';
+import ScrollToTop from './components/ScrollToTop';
+import ErrorBoundary from './components/ErrorBoundary';
 
 // Route-level code splitting: these pages are loaded only when visited.
 const AiPlanner = lazy(() => import('./pages/AiPlanner'));
@@ -13,6 +15,7 @@ const Workouts = lazy(() => import('./pages/Workouts'));
 const Progress = lazy(() => import('./pages/Progress'));
 const Settings = lazy(() => import('./pages/Settings'));
 const FitnessKnowledge = lazy(() => import('./pages/FitnessKnowledge'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 const AiCoach = lazy(() => import('./components/AiCoach'));
 
 const PageLoader = () => (
@@ -44,6 +47,8 @@ function App() {
     <ThemeProvider>
       <AuthProvider>
         <BrowserRouter>
+          <ScrollToTop />
+          <ErrorBoundary>
           <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<LandingPage />} />
@@ -79,8 +84,10 @@ function App() {
                 <FitnessKnowledge />
               </ProtectedRoute>
             } />
+            <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>
+          </ErrorBoundary>
         </BrowserRouter>
       </AuthProvider>
     </ThemeProvider>
