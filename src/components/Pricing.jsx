@@ -1,7 +1,11 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const Pricing = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const plans = [
     {
       name: "STARTER",
@@ -124,6 +128,7 @@ const Pricing = () => {
               </div>
               
               <button 
+                onClick={() => navigate(user ? '/dashboard' : '/register')}
                 className={`w-full py-5 px-6 font-bold tracking-[0.2em] text-[11px] uppercase transition-all duration-500 rounded-sm border ${plan.isPopular 
                   ? 'bg-primary text-black border-primary hover:bg-light hover:border-light hover:text-black' 
                   : 'bg-transparent text-white border-white/20 hover:bg-white hover:text-black hover:border-white'}`}

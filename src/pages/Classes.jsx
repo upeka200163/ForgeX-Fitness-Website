@@ -15,9 +15,10 @@ import {
   ChevronLeft,
   ChevronRight as ChevronRightIcon
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const Classes = () => {
+  const navigate = useNavigate();
   const [selectedCoaches, setSelectedCoaches] = React.useState({});
   const [joinedSessions, setJoinedSessions] = React.useState({});
   const [reminders, setReminders] = React.useState({});
@@ -279,7 +280,7 @@ const Classes = () => {
                   </p>
                 </div>
               </div>
-              <button className="px-12 py-5 bg-white text-black font-black uppercase tracking-[0.3em] text-[12px] rounded-2xl hover:bg-primary transition-all shadow-[0_20px_40px_rgba(0,0,0,0.3)] active:scale-95">
+              <button onClick={() => navigate('/dashboard')} className="px-12 py-5 bg-white text-black font-black uppercase tracking-[0.3em] text-[12px] rounded-2xl hover:bg-primary transition-all shadow-[0_20px_40px_rgba(0,0,0,0.3)] active:scale-95">
                 Social List
               </button>
             </div>

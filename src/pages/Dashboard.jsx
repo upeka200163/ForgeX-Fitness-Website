@@ -143,6 +143,11 @@ const Dashboard = () => {
     }
   };
   const navigate = useNavigate();
+  const [toast, setToast] = useState('');
+  const showToast = (message) => {
+    setToast(message);
+    setTimeout(() => setToast(''), 2500);
+  };
 
   // Traffic Tracker State
   const [trafficCount, setTrafficCount] = React.useState(() => {
@@ -1079,20 +1084,32 @@ const Dashboard = () => {
             )}
           </AnimatePresence>
 
+          <AnimatePresence>
+            {toast && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}
+                role="status"
+                className="fixed bottom-32 left-1/2 -translate-x-1/2 z-50 bg-black/80 backdrop-blur-xl border border-white/10 text-white text-[11px] font-bold uppercase tracking-widest px-6 py-3 rounded-full"
+              >
+                {toast}
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           {/* FLOATING ACTION BAR (Gen-Z Mobile App Feel) */}
           <motion.div
             initial={{ y: 100 }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 200, damping: 20 }}
             className="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-black/60 backdrop-blur-3xl border border-white/10 p-2 rounded-full shadow-[0_10px_40px_rgba(0,0,0,0.8)] z-50 flex lg:hidden items-center gap-2"
           >
-            <button className="flex flex-col items-center justify-center w-16 h-16 rounded-full hover:bg-white/10 transition-all group">
+            <button onClick={() => showToast('QR check-in is coming soon.')} aria-label="Scan QR check-in" className="flex flex-col items-center justify-center w-16 h-16 rounded-full hover:bg-white/10 transition-all group">
               <QrCode className="w-6 h-6 text-white/70 group-hover:text-white transition-colors mb-1" />
               <span className="text-[7px] font-bold uppercase tracking-widest text-white/50 group-hover:text-white">Scan</span>
             </button>
-            <button className="flex flex-col items-center justify-center w-20 h-20 rounded-full bg-gradient-to-tr from-primary to-amber-200 text-black shadow-[0_0_20px_rgba(211,165,35,0.4)] hover:scale-105 transition-all transform -translate-y-4">
+            <button onClick={() => navigate('/workouts')} aria-label="Log a workout" className="flex flex-col items-center justify-center w-20 h-20 rounded-full bg-gradient-to-tr from-primary to-amber-200 text-black shadow-[0_0_20px_rgba(211,165,35,0.4)] hover:scale-105 transition-all transform -translate-y-4">
               <Plus className="w-8 h-8 mb-0.5" />
               <span className="text-[8px] font-bold uppercase tracking-widest">Log</span>
             </button>
-            <button className="flex flex-col items-center justify-center w-16 h-16 rounded-full hover:bg-white/10 transition-all group">
+            <button onClick={() => navigate('/classes')} aria-label="Open community and classes" className="flex flex-col items-center justify-center w-16 h-16 rounded-full hover:bg-white/10 transition-all group">
               <Users className="w-6 h-6 text-white/70 group-hover:text-white transition-colors mb-1" />
               <span className="text-[7px] font-bold uppercase tracking-widest text-white/50 group-hover:text-white">Social</span>
             </button>

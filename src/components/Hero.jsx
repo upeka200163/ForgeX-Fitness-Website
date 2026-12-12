@@ -1,8 +1,13 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Users } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { scrollToSection } from '../utils/scrollToSection';
 
 const Hero = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const [trafficCount] = React.useState(() => {
     const saved = localStorage.getItem('forgex_live_traffic');
     return saved ? parseInt(saved) : 15;
@@ -81,10 +86,10 @@ const Hero = () => {
             transition={{ duration: 0.8, delay: 0.8 }}
             className="flex flex-col sm:flex-row gap-4"
           >
-            <button className="bg-primary text-black hover:bg-white hover:scale-105 hover:shadow-[0_0_25px_rgba(211,165,35,0.4)] transition-all duration-500 px-10 py-4 text-xs md:text-sm font-bold tracking-[0.2em] rounded-sm uppercase">
+            <button onClick={() => navigate(user ? '/dashboard' : '/register')} className="bg-primary text-black hover:bg-white hover:scale-105 hover:shadow-[0_0_25px_rgba(211,165,35,0.4)] transition-all duration-500 px-10 py-4 text-xs md:text-sm font-bold tracking-[0.2em] rounded-sm uppercase">
               JOIN NOW
             </button>
-            <button className="bg-transparent text-white border border-white/20 hover:bg-white hover:text-black hover:border-white hover:scale-105 transition-all duration-500 px-10 py-4 text-xs md:text-sm font-bold tracking-[0.2em] rounded-sm uppercase">
+            <button onClick={() => scrollToSection('pricing')} className="bg-transparent text-white border border-white/20 hover:bg-white hover:text-black hover:border-white hover:scale-105 transition-all duration-500 px-10 py-4 text-xs md:text-sm font-bold tracking-[0.2em] rounded-sm uppercase">
               VIEW PLANS
             </button>
           </motion.div>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { scrollToSection } from '../utils/scrollToSection';
 
 const About = () => {
   return (
@@ -73,6 +74,7 @@ const About = () => {
             </motion.div>
 
             <motion.button 
+              onClick={() => scrollToSection('trainers')}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="bg-primary hover:bg-white text-black transition-all duration-500 px-12 py-5 font-bold tracking-[0.2em] rounded-sm flex items-center justify-center gap-4 text-xs md:text-sm uppercase shadow-2xl shadow-primary/10 hover:shadow-primary/25 group"
