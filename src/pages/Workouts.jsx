@@ -6,6 +6,9 @@ import { Play, Plus, Dumbbell, Flame, Zap, X, Trophy, CheckCircle2 } from 'lucid
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 
+const CUSTOM_KEY = 'forgex_custom_routines';
+const EMPTY_FORM = { title: '', category: 'Strength', minutes: '30', level: 'Beginner', target: '' };
+
 const Workouts = () => {
   const { user, updateStats } = useAuth();
   const [activeRoutine, setActiveRoutine] = useState(null);
@@ -19,11 +22,78 @@ const Workouts = () => {
   ];
 
   const routines = [
-    { id: 1, title: 'Push Day', duration: '45 Min', level: 'Intermediate', target: 'Chest, Shoulders, Triceps', image: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&q=80', xp: 50 },
-    { id: 2, title: 'Pull Day', duration: '50 Min', level: 'Advanced', target: 'Back, Biceps, Forearms', image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80', xp: 60 },
-    { id: 3, title: 'Leg Day', duration: '60 Min', level: 'Advanced', target: 'Quads, Hamstrings, Calves', image: 'https://images.unsplash.com/photo-1434682881908-b43d0467b798?auto=format&fit=crop&q=80', xp: 75 },
-    { id: 4, title: 'Core Crusher', duration: '20 Min', level: 'Beginner', target: 'Abs, Obliques', image: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&q=80', xp: 30 },
+    { id: 1, category: 'Strength', title: 'Push Day', duration: '45 Min', level: 'Intermediate', target: 'Chest, Shoulders, Triceps', image: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&q=80', xp: 50 },
+    { id: 2, category: 'Strength', title: 'Pull Day', duration: '50 Min', level: 'Advanced', target: 'Back, Biceps, Forearms', image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80', xp: 60 },
+    { id: 3, category: 'Strength', title: 'Leg Day', duration: '60 Min', level: 'Advanced', target: 'Quads, Hamstrings, Calves', image: 'https://images.unsplash.com/photo-1434682881908-b43d0467b798?auto=format&fit=crop&q=80', xp: 75 },
+    { id: 4, category: 'HIIT', title: 'Core Crusher', duration: '20 Min', level: 'Beginner', target: 'Abs, Obliques', image: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&q=80', xp: 30 },
   ];
+
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [showCustomForm, setShowCustomForm] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [customForm, setCustomForm] = useState(EMPTY_FORM);
+  const [customRoutines, setCustomRoutines] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]');
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const allRoutines = [...routines, ...customRoutines];
+  const visibleRoutines = activeCategory === 'All'
+    ? allRoutines
+    : allRoutines.filter((r) => r.category === activeCategory);
+
+  const updateForm = (field) => (e) => {
+    setFormError('');
+    setCustomForm((prev) => ({ ...prev, [field]: e.target.value }));
+  };
+
+  const handleCreateCustom = (e) => {
+    e.preventDefault();
+    const title = customForm.title.trim();
+    const minutes = Number(customForm.minutes);
+    if (!title) return setFormError('Please give your workout a name.');
+    if (!Number.isFinite(minutes) || minutes < 5 || minutes > 180) {
+      return setFormError('Duration must be between 5 and 180 minutes.');
+    }
+
+    const newRoutine = {
+      id: `custom-${Date.now()}`,
+      custom: true,
+      category: customForm.category,
+      title,
+      duration: `${Math.round(minutes)} Min`,
+      level: customForm.level,
+      target: customForm.target.trim() || 'Full Body',
+      image: null,
+      xp: Math.max(10, Math.round(minutes * 1.2)),
+    };
+    const next = [...customRoutines, newRoutine];
+    setCustomRoutines(next);
+    try {
+      localStorage.setItem(CUSTOM_KEY, JSON.stringify(next));
+    } catch {
+      // Storage unavailable; the routine still exists for this session.
+    }
+    setCustomForm(EMPTY_FORM);
+    setFormError('');
+    setShowCustomForm(false);
+    setActiveCategory('All');
+  };
+
+  const handleDeleteCustom = (e, id) => {
+    e.stopPropagation();
+    const next = customRoutines.filter((r) => r.id !== id);
+    setCustomRoutines(next);
+    try {
+      localStorage.setItem(CUSTOM_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  };
 
   const handleStartWorkout = (routine) => {
     setActiveRoutine(routine);
@@ -95,24 +165,40 @@ const Workouts = () => {
               </h1>
               <p className="text-white/50 text-sm font-bold tracking-widest uppercase">Select a plan or create your own</p>
             </motion.div>
-            <button className="px-6 py-3 bg-primary text-black font-bold uppercase tracking-widest text-[10px] rounded-xl hover:bg-amber-400 transition-colors flex items-center gap-2 shadow-[0_0_20px_rgba(211,165,35,0.3)]">
+            <button onClick={() => setShowCustomForm(true)} className="px-6 py-3 bg-primary text-black font-bold uppercase tracking-widest text-[10px] rounded-xl hover:bg-amber-400 transition-colors flex items-center gap-2 shadow-[0_0_20px_rgba(211,165,35,0.3)]">
               <Plus className="w-4 h-4" /> Custom Workout
             </button>
           </div>
 
           <div className="flex gap-4 mb-10 overflow-x-auto pb-4 scrollbar-hide">
-            <button className="px-6 py-2 bg-primary text-black rounded-full text-[10px] font-bold uppercase tracking-widest whitespace-nowrap">
-              All Routines
-            </button>
-            {categories.map((cat, i) => (
-              <button key={i} className="px-6 py-2 bg-white/5 border border-white/10 text-white hover:bg-white/10 rounded-full text-[10px] font-bold uppercase tracking-widest whitespace-nowrap flex items-center gap-2 transition-colors">
-                <cat.icon className={`w-3 h-3 ${cat.color}`} /> {cat.name}
-              </button>
-            ))}
+            {['All', ...categories.map((c) => c.name)].map((name) => {
+              const cat = categories.find((c) => c.name === name);
+              const isActive = activeCategory === name;
+              return (
+                <button
+                  key={name}
+                  onClick={() => setActiveCategory(name)}
+                  aria-pressed={isActive}
+                  className={`px-6 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest whitespace-nowrap flex items-center gap-2 transition-colors ${
+                    isActive
+                      ? 'bg-primary text-black'
+                      : 'bg-white/5 border border-white/10 text-white hover:bg-white/10'
+                  }`}
+                >
+                  {cat && <cat.icon className={`w-3 h-3 ${isActive ? 'text-black' : cat.color}`} />}
+                  {name === 'All' ? 'All Routines' : name}
+                </button>
+              );
+            })}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {routines.map((routine, i) => (
+            {visibleRoutines.length === 0 && (
+              <p className="col-span-full text-white/40 text-sm font-bold uppercase tracking-widest py-16 text-center">
+                No {activeCategory} routines yet. Create one with Custom Workout.
+              </p>
+            )}
+            {visibleRoutines.map((routine, i) => (
               <motion.div 
                 key={routine.id}
                 initial={{ opacity: 0, y: 20 }}
@@ -123,7 +209,22 @@ const Workouts = () => {
               >
                 <div className="relative h-64 rounded-3xl overflow-hidden mb-4 border border-white/10 shadow-2xl">
                   <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors z-10" />
-                  <img src={routine.image} alt={routine.title} className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700" />
+                  {routine.image ? (
+                    <img src={routine.image} alt={routine.title} className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700" />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-primary/30 via-[#111] to-black flex items-center justify-center">
+                      <Dumbbell className="w-16 h-16 text-primary/40" />
+                    </div>
+                  )}
+                  {routine.custom && (
+                    <button
+                      onClick={(e) => handleDeleteCustom(e, routine.id)}
+                      aria-label={`Delete ${routine.title}`}
+                      className="absolute top-4 right-4 z-30 p-2 bg-black/60 backdrop-blur-md rounded-full text-white/70 hover:text-red-400 hover:bg-black/80 transition-colors"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
                   <div className="absolute inset-0 z-20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                     <div className="w-16 h-16 rounded-full bg-primary/90 flex items-center justify-center text-black shadow-[0_0_30px_rgba(211,165,35,0.5)] transform scale-50 group-hover:scale-100 transition-transform duration-300">
                       <Play className="w-6 h-6 ml-1" />
@@ -151,6 +252,76 @@ const Workouts = () => {
 
         </div>
       </div>
+
+      {/* Custom Workout Modal */}
+      <AnimatePresence>
+        {showCustomForm && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center px-4">
+            <motion.div
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              onClick={() => setShowCustomForm(false)}
+              className="absolute inset-0 bg-black/90 backdrop-blur-xl"
+            />
+            <motion.form
+              onSubmit={handleCreateCustom}
+              noValidate
+              initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }}
+              className="relative w-full max-w-lg bg-[#0a0a0a] border border-white/10 rounded-[3rem] p-10 shadow-[0_0_50px_rgba(211,165,35,0.1)]"
+            >
+              <div className="flex justify-between items-center mb-8">
+                <h2 className="font-heading text-3xl uppercase tracking-tight text-white">Custom <span className="text-primary">Workout</span></h2>
+                <button type="button" onClick={() => setShowCustomForm(false)} aria-label="Close" className="p-3 bg-white/5 rounded-full hover:bg-white/10 transition-colors">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="space-y-5">
+                <div className="space-y-2">
+                  <label htmlFor="cw-title" className="text-[10px] font-bold tracking-widest uppercase text-white/50">Workout Name</label>
+                  <input id="cw-title" type="text" value={customForm.title} onChange={updateForm('title')} maxLength={40} placeholder="e.g. Morning Mobility"
+                    className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary" />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label htmlFor="cw-category" className="text-[10px] font-bold tracking-widest uppercase text-white/50">Category</label>
+                    <select id="cw-category" value={customForm.category} onChange={updateForm('category')}
+                      className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary">
+                      {categories.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <label htmlFor="cw-level" className="text-[10px] font-bold tracking-widest uppercase text-white/50">Level</label>
+                    <select id="cw-level" value={customForm.level} onChange={updateForm('level')}
+                      className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary">
+                      <option>Beginner</option>
+                      <option>Intermediate</option>
+                      <option>Advanced</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label htmlFor="cw-minutes" className="text-[10px] font-bold tracking-widest uppercase text-white/50">Duration (min)</label>
+                    <input id="cw-minutes" type="number" min="5" max="180" value={customForm.minutes} onChange={updateForm('minutes')}
+                      className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary" />
+                  </div>
+                  <div className="space-y-2">
+                    <label htmlFor="cw-target" className="text-[10px] font-bold tracking-widest uppercase text-white/50">Target Muscles</label>
+                    <input id="cw-target" type="text" value={customForm.target} onChange={updateForm('target')} maxLength={40} placeholder="Full Body"
+                      className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary" />
+                  </div>
+                </div>
+              </div>
+
+              {formError && <p role="alert" className="mt-5 text-[11px] font-bold uppercase tracking-widest text-red-400">{formError}</p>}
+
+              <button type="submit" className="mt-8 w-full py-4 bg-primary text-black font-bold uppercase tracking-widest text-[11px] rounded-xl hover:bg-amber-400 transition-colors">
+                Create Workout
+              </button>
+            </motion.form>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Workout Log Modal */}
       <AnimatePresence>
