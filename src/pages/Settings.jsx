@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import Navbar from '../components/Navbar';
 import Sidebar from '../components/Sidebar';
@@ -6,13 +6,55 @@ import { User, Bell, Shield, CreditCard, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
+const PREFS_KEY = 'forgex_notification_prefs';
+const DEFAULT_PREFS = { reminders: true, reports: true, offers: true };
+
 const Settings = () => {
-  const { user, logout } = useAuth();
+  const { user, logoutAll, updateProfile } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
-    navigate('/');
+  const [fullName, setFullName] = useState(user?.name || '');
+  const [saveStatus, setSaveStatus] = useState('idle'); // idle | saving | saved | error
+  const [saveError, setSaveError] = useState('');
+  const [prefs, setPrefs] = useState(() => {
+    try {
+      return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') };
+    } catch {
+      return DEFAULT_PREFS;
+    }
+  });
+
+  const handleSave = async () => {
+    setSaveStatus('saving');
+    setSaveError('');
+    try {
+      await updateProfile({ name: fullName });
+      setSaveStatus('saved');
+      setTimeout(() => setSaveStatus('idle'), 2500);
+    } catch (err) {
+      setSaveError(err.message || 'Could not save your changes.');
+      setSaveStatus('error');
+    }
+  };
+
+  const togglePref = (key) => {
+    setPrefs((prev) => {
+      const next = { ...prev, [key]: !prev[key] };
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+      } catch {
+        // Storage may be unavailable (private mode); the toggle still works for this session.
+      }
+      return next;
+    });
+  };
+
+  const handleLogoutAll = async () => {
+    try {
+      await logoutAll();
+    } finally {
+      navigate('/');
+    }
   };
 
   return (
@@ -44,14 +86,24 @@ const Settings = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <label className="text-[10px] font-bold tracking-widest uppercase text-white/50">Full Name</label>
-                  <input type="text" defaultValue={user?.name || ''} className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary transition-colors text-sm" />
+                  <input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary transition-colors text-sm" />
                 </div>
                 <div className="space-y-2">
                   <label className="text-[10px] font-bold tracking-widest uppercase text-white/50">Email Address</label>
-                  <input type="email" defaultValue={user?.email || ''} className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary transition-colors text-sm" />
+                  <input type="email" value={user?.email || ''} readOnly title="Email cannot be changed here" className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary transition-colors text-sm" />
                 </div>
               </div>
-              <button className="mt-6 px-8 py-3 bg-white/10 hover:bg-white/20 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors">Save Changes</button>
+              <div className="mt-6 flex items-center gap-4">
+                <button
+                  onClick={handleSave}
+                  disabled={saveStatus === 'saving'}
+                  className="px-8 py-3 bg-white/10 hover:bg-white/20 disabled:opacity-50 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors"
+                >
+                  {saveStatus === 'saving' ? 'Saving...' : 'Save Changes'}
+                </button>
+                {saveStatus === 'saved' && <span role="status" className="text-[10px] font-bold uppercase tracking-widest text-green-400">Saved</span>}
+                {saveStatus === 'error' && <span role="alert" className="text-[10px] font-bold uppercase tracking-widest text-red-400">{saveError}</span>}
+              </div>
             </motion.div>
 
             {/* Notifications */}
@@ -65,18 +117,25 @@ const Settings = () => {
               
               <div className="space-y-6">
                 {[
-                  { title: 'Workout Reminders', desc: 'Get notified 1 hour before scheduled class' },
-                  { title: 'Weekly Reports', desc: 'Summary of your progress and achievements' },
-                  { title: 'Special Offers', desc: 'Discounts on supplements and gear' },
+                  { key: 'reminders', title: 'Workout Reminders', desc: 'Get notified 1 hour before scheduled class' },
+                  { key: 'reports', title: 'Weekly Reports', desc: 'Summary of your progress and achievements' },
+                  { key: 'offers', title: 'Special Offers', desc: 'Discounts on supplements and gear' },
                 ].map((notif, i) => (
                   <div key={i} className="flex items-center justify-between">
                     <div>
                       <div className="font-bold text-sm text-white mb-1">{notif.title}</div>
                       <div className="text-[10px] text-white/50 tracking-widest">{notif.desc}</div>
                     </div>
-                    <div className="w-12 h-6 bg-primary rounded-full relative cursor-pointer">
-                      <div className="absolute right-1 top-1 w-4 h-4 bg-black rounded-full" />
-                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={prefs[notif.key]}
+                      aria-label={notif.title}
+                      onClick={() => togglePref(notif.key)}
+                      className={`w-12 h-6 rounded-full relative transition-colors ${prefs[notif.key] ? 'bg-primary' : 'bg-white/20'}`}
+                    >
+                      <span className={`absolute top-1 w-4 h-4 rounded-full transition-all ${prefs[notif.key] ? 'right-1 bg-black' : 'left-1 bg-white/70'}`} />
+                    </button>
                   </div>
                 ))}
               </div>
@@ -90,7 +149,7 @@ const Settings = () => {
                   <div className="font-bold text-sm text-white mb-1">Log Out of All Devices</div>
                   <div className="text-[10px] text-white/50 tracking-widest">End all active sessions on other devices.</div>
                 </div>
-                <button onClick={handleLogout} className="px-6 py-3 bg-red-500/20 text-red-500 hover:bg-red-500 hover:text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors flex items-center gap-2">
+                <button onClick={handleLogoutAll} className="px-6 py-3 bg-red-500/20 text-red-500 hover:bg-red-500 hover:text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors flex items-center gap-2">
                   <LogOut className="w-4 h-4" /> Log Out
                 </button>
               </div>

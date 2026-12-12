@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
+const GUEST_ID = 'guest-123';
+
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
@@ -114,10 +116,35 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  const logoutAll = async () => {
+    if (user?.id !== GUEST_ID) {
+      const { error } = await supabase.auth.signOut({ scope: 'global' });
+      if (error) throw error;
+    }
+    setUser(null);
+  };
+
+  const updateProfile = async ({ name }) => {
+    if (!user) return;
+    const trimmed = (name || '').trim();
+    if (!trimmed) throw new Error('Name cannot be empty.');
+
+    if (user.id !== GUEST_ID) {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ full_name: trimmed, updated_at: new Date().toISOString() })
+        .eq('id', user.id);
+      if (error) throw error;
+      // Keep auth metadata in sync (used as a fallback name); non-critical if it fails.
+      await supabase.auth.updateUser({ data: { full_name: trimmed } });
+    }
+    setUser(prev => ({ ...prev, name: trimmed }));
+  };
+
   const loginAsGuest = () => {
     setLoading(true);
     const guestUser = {
-      id: 'guest-123',
+      id: GUEST_ID,
       email: 'guest@forgex.com',
       name: 'Guest Athlete',
       user_metadata: { full_name: 'Guest Athlete' },
@@ -141,6 +168,12 @@ export const AuthProvider = ({ children }) => {
 
   const updateStats = async (newStats) => {
     if (!user) return;
+
+    // Guest accounts have no database row, so keep their stats in memory only.
+    if (user.id === GUEST_ID) {
+      setUser(prev => ({ ...prev, stats: { ...prev.stats, ...newStats } }));
+      return;
+    }
 
     // Map stats to database column names
     const dbStats = {};
@@ -199,7 +232,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, register, login, logout, loginAsGuest, updateStats, updateBadges }}>
+    <AuthContext.Provider value={{ user, loading, register, login, logout, logoutAll, loginAsGuest, updateStats, updateBadges, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );
