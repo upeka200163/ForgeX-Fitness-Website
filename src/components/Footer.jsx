@@ -82,7 +82,7 @@ const Footer = () => {
       <div className="border-y border-white/10 bg-gradient-to-r from-primary/10 via-transparent to-primary/10">
         <div className="max-w-[1800px] mx-auto px-4 md:px-10 lg:px-16 py-12 md:py-16 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
           <div>
-            <h3 className="font-heading text-4xl md:text-5xl uppercase tracking-wide leading-none">
+            <h3 className="font-heading text-4xl md:text-5xl uppercase tracking-wide leading-none text-balance">
               Ready to <span className="text-primary">forge</span> your best self?
             </h3>
             <p className="text-white/50 text-sm md:text-base font-light mt-3 max-w-xl">
@@ -92,13 +92,13 @@ const Footer = () => {
           <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
             <button
               onClick={() => navigate(user ? '/dashboard' : '/register')}
-              className="bg-primary text-black hover:bg-white transition-colors duration-300 px-8 py-4 text-[11px] font-bold tracking-[0.2em] uppercase rounded-sm flex items-center justify-center gap-2"
+              className="bg-primary text-black hover:bg-white transition-colors duration-300 px-8 py-4 text-[11px] font-bold tracking-[0.2em] uppercase rounded-sm flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
             >
               {user ? 'Open Dashboard' : 'Join Now'} <ArrowRight className="w-4 h-4" />
             </button>
             <button
               onClick={() => navigate('/ai-planner')}
-              className="border border-white/20 hover:border-primary hover:text-primary transition-colors duration-300 px-8 py-4 text-[11px] font-bold tracking-[0.2em] uppercase rounded-sm"
+              className="border border-white/20 hover:border-primary hover:text-primary transition-colors duration-300 px-8 py-4 text-[11px] font-bold tracking-[0.2em] uppercase rounded-sm whitespace-nowrap shrink-0"
             >
               Try AI Planner
             </button>
@@ -196,7 +196,11 @@ const Footer = () => {
             </li>
             <li className="flex items-start gap-3">
               <Clock className="w-4 h-4 text-primary mt-1 shrink-0" aria-hidden="true" />
-              <span>{CONTACT.hours}</span>
+              <span>
+                {CONTACT.hours.split('|').map((part) => (
+                  <span key={part} className="block">{part.trim()}</span>
+                ))}
+              </span>
             </li>
           </ul>
         </motion.div>
