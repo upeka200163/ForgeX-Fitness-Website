@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Users } from 'lucide-react';
+import { Users, ChevronDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { scrollToSection } from '../utils/scrollToSection';
@@ -22,7 +22,7 @@ const Hero = () => {
   const statusStyle = getStatusColor(trafficCount);
 
   return (
-    <div className="relative h-screen w-full flex items-center overflow-hidden">
+    <div className="relative min-h-screen md:min-h-[112vh] w-full flex items-center overflow-hidden">
       <div className="absolute inset-0 w-full h-full">
         <img 
           src="/img/background.webp" 
@@ -95,7 +95,19 @@ const Hero = () => {
           </motion.div>
         </div>
       </div>
-      
+
+      {/* Scroll cue */}
+      <motion.button
+        onClick={() => scrollToSection('about')}
+        aria-label="Scroll down to learn more"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1, delay: 1.4 }}
+        className="hidden sm:flex absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex-col items-center gap-2 text-white/60 hover:text-primary transition-colors"
+      >
+        <span className="text-[9px] font-bold tracking-[0.3em] uppercase">Scroll</span>
+        <ChevronDown className="w-5 h-5 animate-bounce" />
+      </motion.button>
     </div>
   );
 };
