@@ -35,7 +35,7 @@ const Hero = () => {
         ></div>
       </div>
       
-      <div className="relative z-10 max-w-[1800px] mx-auto px-4 md:px-10 lg:px-16 w-full pt-32 pb-20 md:pt-20 md:pb-0">
+      <div className="relative z-10 max-w-[1800px] mx-auto px-4 md:px-10 lg:px-16 w-full pt-32 pb-24 md:pt-36 md:pb-32">
         <div className="max-w-3xl">
           <motion.div 
             initial={{ opacity: 0, x: -30 }}
@@ -57,7 +57,7 @@ const Hero = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="text-white text-4xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-heading leading-[0.9] mb-8 md:mb-10 uppercase tracking-tighter"
+            className="text-white text-4xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-[length:clamp(5rem,14vh,8rem)] font-heading leading-[0.9] mb-8 md:mb-10 uppercase tracking-tighter"
           >
             FORGE <br/>
             <span className="text-primary">YOUR</span> <br/>
