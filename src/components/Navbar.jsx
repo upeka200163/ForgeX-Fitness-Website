@@ -25,7 +25,6 @@ const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const isAiPage = location.pathname === '/ai-planner';
-  const isRegisterPage = location.pathname === '/register';
   const isDashboardPage = location.pathname === '/dashboard';
   const appPages = ['/dashboard', '/classes', '/workouts', '/progress', '/settings', '/ai-planner'];
   const isAppPage = appPages.includes(location.pathname);
@@ -47,7 +46,7 @@ const Navbar = () => {
 
   const handleSectionLink = (e, href) => {
     e.preventDefault();
-    if (isAppPage || isRegisterPage) {
+    if (location.pathname !== '/') {
       navigate('/');
       setTimeout(() => {
         const el = document.querySelector(href);

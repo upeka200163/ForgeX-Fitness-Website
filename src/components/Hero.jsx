@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Users } from 'lucide-react';
+import { Users, ChevronDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { scrollToSection } from '../utils/scrollToSection';
@@ -22,7 +22,7 @@ const Hero = () => {
   const statusStyle = getStatusColor(trafficCount);
 
   return (
-    <div className="relative h-screen w-full flex items-center overflow-hidden">
+    <div className="relative min-h-screen md:min-h-[112vh] w-full flex items-center overflow-hidden">
       <div className="absolute inset-0 w-full h-full">
         <img 
           src="/img/background.webp" 
@@ -35,7 +35,7 @@ const Hero = () => {
         ></div>
       </div>
       
-      <div className="relative z-10 max-w-[1800px] mx-auto px-4 md:px-10 lg:px-16 w-full pt-32 pb-20 md:pt-20 md:pb-0">
+      <div className="relative z-10 max-w-[1800px] mx-auto px-4 md:px-10 lg:px-16 w-full pt-32 pb-24 md:pt-36 md:pb-32">
         <div className="max-w-3xl">
           <motion.div 
             initial={{ opacity: 0, x: -30 }}
@@ -57,7 +57,7 @@ const Hero = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="text-white text-4xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-heading leading-[0.9] mb-8 md:mb-10 uppercase tracking-tighter"
+            className="text-white text-4xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-[length:clamp(5rem,14vh,8rem)] font-heading leading-[0.9] mb-8 md:mb-10 uppercase tracking-tighter"
           >
             FORGE <br/>
             <span className="text-primary">YOUR</span> <br/>
@@ -95,7 +95,19 @@ const Hero = () => {
           </motion.div>
         </div>
       </div>
-      
+
+      {/* Scroll cue */}
+      <motion.button
+        onClick={() => scrollToSection('about')}
+        aria-label="Scroll down to learn more"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1, delay: 1.4 }}
+        className="hidden sm:flex absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex-col items-center gap-2 text-white/60 hover:text-primary transition-colors"
+      >
+        <span className="text-[9px] font-bold tracking-[0.3em] uppercase">Scroll</span>
+        <ChevronDown className="w-5 h-5 animate-bounce" />
+      </motion.button>
     </div>
   );
 };
