@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { LayoutDashboard, Dumbbell, TrendingUp, Settings, Calendar, Zap } from 'lucide-react';
 
 import { useAuth } from '../context/AuthContext';
+import DemoModeNotice from './DemoModeNotice';
 
 const Sidebar = () => {
   const location = useLocation();
@@ -43,6 +44,8 @@ const Sidebar = () => {
           );
         })}
       </div>
+
+      <DemoModeNotice compact />
 
       <div className="bg-gradient-to-br from-white/5 to-transparent border border-white/10 p-5 rounded-3xl mt-auto relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-16 h-16 bg-primary/20 blur-2xl rounded-full" />
