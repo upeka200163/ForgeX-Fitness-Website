@@ -84,7 +84,10 @@ export const AuthProvider = ({ children }) => {
 
     if (data?.user && !data?.session) {
       setLoading(false);
-      throw new Error('Registration successful! Please check your email to confirm your account before logging in.');
+      throw Object.assign(
+        new Error('Your account was created. Please check your email and confirm your address before signing in.'),
+        { code: 'confirm_email' }
+      );
     }
 
     return data;

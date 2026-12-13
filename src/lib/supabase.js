@@ -4,7 +4,12 @@ import { createDemoClient } from './demoSupabase';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+// Values copied straight from .env.example (for example "https://your-project-id.supabase.co")
+// are placeholders, not real credentials.
+const isPlaceholder = (value) => !value || /your[-_ ]|placeholder|example\.com|xxxx/i.test(value);
+
+export const isSupabaseConfigured =
+  /^https?:\/\//.test(supabaseUrl || '') && !isPlaceholder(supabaseUrl) && !isPlaceholder(supabaseAnonKey);
 
 // Without Supabase keys the app runs in demo mode: accounts and data are stored
 // in this browser only (see demoSupabase.js). Add the keys to .env to use Supabase.

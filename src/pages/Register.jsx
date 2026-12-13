@@ -4,6 +4,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
 import DemoModeNotice from '../components/DemoModeNotice';
+import AuthAlert from '../components/AuthAlert';
+import { describeAuthError } from '../utils/authErrors';
 import { User, Mail, Lock, CreditCard, CheckCircle2 } from 'lucide-react';
 
 const PLANS = [
@@ -20,7 +22,17 @@ export default function Register() {
     password: '',
     plan: 'Pro'
   });
-  const [error, setError] = useState('');
+  const [notice, setNotice] = useState(null);
+  // Simple validation messages
+  const setError = (message) =>
+    setNotice(message ? { kind: 'error', title: 'Please check your details', message } : null);
+  const handleNoticeAction = (action) => {
+    if (action === 'login') switchMode('login');
+    if (action === 'guest') {
+      loginAsGuest();
+      navigate('/dashboard');
+    }
+  };
   const { register, login, loginAsGuest } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState('register'); // 'register' | 'login'
@@ -47,7 +59,7 @@ export default function Register() {
       await login(loginData.email.trim(), loginData.password);
       navigate('/dashboard');
     } catch (err) {
-      setError(err.message || 'Sign in failed. Please try again.');
+      setNotice(describeAuthError(err));
     } finally {
       setSubmitting(false);
     }
@@ -68,7 +80,7 @@ export default function Register() {
       // or we can manually navigate here.
       navigate('/dashboard');
     } catch (err) {
-      setError(err.message || 'Registration failed. Please try again.');
+      setNotice(describeAuthError(err));
     }
   };
 
@@ -110,16 +122,7 @@ export default function Register() {
           <DemoModeNotice />
           
           <AnimatePresence>
-            {error && (
-              <motion.div 
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-2xl text-red-500 text-xs font-bold tracking-widest text-center uppercase overflow-hidden"
-              >
-                {error}
-              </motion.div>
-            )}
+            {notice && <AuthAlert notice={notice} onDismiss={() => setNotice(null)} onAction={handleNoticeAction} />}
           </AnimatePresence>
 
           {mode === 'login' ? (
