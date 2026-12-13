@@ -48,7 +48,7 @@ Authentication and data storage are handled by **Supabase**, and AI features are
 | Feature | Details |
 | :--- | :--- |
 | **AI Planner** (`/ai-planner`) | A 4-step wizard (*Personal Info → Your Goals → Training → Diet & Nutrition*) that asks for goals, fitness level, days per week, equipment, diet type and allergies, then generates a personalized plan with a **daily macro split**. The plan can be **printed or saved as PDF**, and wizard progress is remembered if you leave and return |
-| **ForgeBot** | Floating AI coach available to signed-in members. Falls back to motivational messages when the AI is unavailable |
+| **ForgeBot** | Floating AI coach available to signed-in members. Answers common fitness questions offline when the AI is unavailable |
 | **Resilient AI calls** | The Gemini service tries a chain of models (`gemini-2.0-flash` → `2.0-flash-lite` → `1.5-flash` → `1.5-flash-8b` → `1.5-pro`) with retry handling for rate limits and blocked responses |
 
 ### 🏋️ Member Area *(requires sign-in)*
@@ -97,8 +97,8 @@ Authentication and data storage are handled by **Supabase**, and AI features are
 
 - [Node.js](https://nodejs.org/) **20 or newer**
 - npm (included with Node.js)
-- A free [Supabase](https://supabase.com/) project *(for sign-in and saved data)*
-- A [Google Gemini API key](https://aistudio.google.com/app/apikey) *(for AI features)*
+- *(Optional)* A free [Supabase](https://supabase.com/) project for real accounts and cloud data
+- *(Optional)* A [Google Gemini API key](https://aistudio.google.com/app/apikey) for AI-generated plans
 
 ### Installation
 
@@ -144,7 +144,7 @@ Create a `.env` file in the project root (see [`.env.example`](.env.example)):
 > Variables starting with `VITE_` are **bundled into the browser build and visible to anyone**. Use a Gemini key with usage limits or restrictions, never a sensitive or billing-critical one. For a production deployment, move AI calls behind a server-side proxy (for example a serverless function).
 
 > [!NOTE]
-> Without the Supabase variables the landing page still loads, but sign-in and registration show a clear "Supabase is not configured" message.
+> **All three variables are optional.** Without them ForgeX runs in **demo mode**: sign-up, sign-in, workouts, progress and the leaderboard work using data stored in your browser only (not a secure backend), and the AI Planner uses a built-in rule-based planner instead of Gemini. Add the keys for real accounts, cloud storage and AI-generated plans.
 
 ### Supabase setup
 
