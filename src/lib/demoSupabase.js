@@ -16,11 +16,12 @@ let memoryDb = null;
 const loadDb = () => {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return { ...emptyDb(), ...JSON.parse(raw) };
+    // An empty store really is empty (for example after "Clear site data"): do not resurrect old data.
+    return raw ? { ...emptyDb(), ...JSON.parse(raw) } : emptyDb();
   } catch {
-    // fall through to the in-memory copy
+    // localStorage is unavailable or corrupted: fall back to the in-memory copy.
+    return memoryDb ? { ...emptyDb(), ...memoryDb } : emptyDb();
   }
-  return memoryDb ? { ...emptyDb(), ...memoryDb } : emptyDb();
 };
 
 const saveDb = (db) => {
