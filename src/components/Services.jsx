@@ -12,12 +12,12 @@ import 'swiper/css/navigation';
 
 const ServiceIcon = ({ type }) => {
   switch (type) {
-    case 'strength': return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-8 h-8"><path d="M6 7.5L4.5 9M18 7.5L19.5 9M12 12V21M3 7.5H21M7 7.5V3H17V7.5M12 12L9 9M12 12L15 9" strokeLinecap="round" strokeJoin="round"/></svg>;
-    case 'combat': return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-8 h-8"><path d="M12 2L9 4C8 5 7 7 7 9C7 11 8 13 9 15L12 17L15 15C16 13 17 11 17 9C17 7 16 5 15 4L12 2Z" strokeLinecap="round" strokeJoin="round"/></svg>;
-    case 'hiit': return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-8 h-8"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" strokeLinecap="round" strokeJoin="round"/></svg>;
-    case 'personal': return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-8 h-8"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" strokeLinecap="round" strokeJoin="round"/></svg>;
-    case 'wellness': return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-8 h-8"><path d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.364-6.364l-2.121 2.121M8.757 15.243l-2.121 2.121m12.728 0l-2.121-2.121M8.757 8.757L6.636 6.636" strokeLinecap="round" strokeJoin="round"/></svg>;
-    case 'nutrition': return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-8 h-8"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7l-2 4h4l-2 4" strokeLinecap="round" strokeJoin="round"/></svg>;
+    case 'strength': return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-8 h-8"><path d="M6 7.5L4.5 9M18 7.5L19.5 9M12 12V21M3 7.5H21M7 7.5V3H17V7.5M12 12L9 9M12 12L15 9" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+    case 'combat': return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-8 h-8"><path d="M12 2L9 4C8 5 7 7 7 9C7 11 8 13 9 15L12 17L15 15C16 13 17 11 17 9C17 7 16 5 15 4L12 2Z" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+    case 'hiit': return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-8 h-8"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+    case 'personal': return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-8 h-8"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+    case 'wellness': return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-8 h-8"><path d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.364-6.364l-2.121 2.121M8.757 15.243l-2.121 2.121m12.728 0l-2.121-2.121M8.757 8.757L6.636 6.636" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+    case 'nutrition': return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-8 h-8"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7l-2 4h4l-2 4" strokeLinecap="round" strokeLinejoin="round"/></svg>;
     default: return null;
   }
 };

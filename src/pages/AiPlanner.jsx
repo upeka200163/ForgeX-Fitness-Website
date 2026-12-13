@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import Navbar from '../components/Navbar';
 import { generateFitnessPlan } from '../services/geminiService';
+import { sanitizeCalorieTarget } from '../services/localPlanner';
 
 const GOALS = [
   { id: 'Weight Loss', icon: '🔥', desc: 'Burn fat & get lean' },
@@ -126,7 +127,7 @@ export default function AiPlanner() {
     setLoading(true);
     setError('');
     try {
-      const result = await generateFitnessPlan(form);
+      const result = await generateFitnessPlan({ ...form, calorieTarget: sanitizeCalorieTarget(form.calorieTarget) });
       setPlan(result);
     } catch (e) {
       console.error('[AiPlanner] Error:', e);
@@ -176,6 +177,11 @@ export default function AiPlanner() {
             YOUR <span className="text-primary">PLAN</span> IS READY
           </h1>
           <p className="text-white/60 max-w-xl mx-auto text-sm">{plan.summary}</p>
+          {plan.source === 'local' && (
+            <p className="mt-3 text-[10px] font-bold tracking-widest uppercase text-primary/70">
+              Built with the ForgeX smart planner
+            </p>
+          )}
         </motion.div>
 
         {/* Macro summary pills */}
@@ -448,6 +454,11 @@ export default function AiPlanner() {
                 <CardGrid options={ALLERGIES} selected={form.allergies} onSelect={set('allergies')} multi cols={3} />
               </div>
               <Input label="Daily Calorie Target" type="number" placeholder="Auto-calculated" value={form.calorieTarget} onChange={set('calorieTarget')} optional />
+              {form.calorieTarget !== '' && !sanitizeCalorieTarget(form.calorieTarget) && (
+                <p role="status" className="text-amber-400 text-xs -mt-2">
+                  Enter a realistic target between 1000 and 6000 kcal, or clear this field to auto-calculate it for you.
+                </p>
+              )}
               {error && (
                 <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
                   className="bg-red-500/10 border border-red-500/20 rounded-2xl p-5 text-center space-y-3">
