@@ -1,3 +1,5 @@
+import { generateLocalPlan } from './localPlanner';
+
 const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 
 // Informational logs are shown in development only.
@@ -69,9 +71,10 @@ const parseJSON = (text) => {
 const wait = (ms) => new Promise(res => setTimeout(res, ms));
 
 export const generateFitnessPlan = async (userData) => {
+  // No API key: use the built-in planner instead of failing.
   if (!API_KEY) {
-    console.error('[Gemini] VITE_GEMINI_API_KEY is undefined in environment.');
-    throw new Error('Gemini API Key is missing. Please ensure VITE_GEMINI_API_KEY is set in your .env file and restart the dev server.');
+    debug('[Gemini] No API key found, using the built-in planner.');
+    return generateLocalPlan(userData);
   }
   
   debug('[Gemini] Starting plan generation...');
@@ -139,14 +142,64 @@ export const generateFitnessPlan = async (userData) => {
     }
   }
 
-  if (hitRateLimit) {
-    throw new Error(`AI is overloaded (Rate Limit). Last error: ${lastErrorMsg}. Please wait 20 seconds and try again. This usually happens when the free quota is temporarily exhausted.`);
-  }
-  
-  throw new Error(`Could not generate plan. (${lastErrorMsg || 'All models failed'})`);
+  // The AI service is unavailable (rate limit, network error, blocked response...):
+  // fall back to the built-in planner so the user still gets a plan.
+  console.warn(
+    `[Gemini] AI unavailable${hitRateLimit ? ' (rate limit)' : ''}, using the built-in planner. ${lastErrorMsg}`
+  );
+  return generateLocalPlan(userData);
 };
 
 
+
+// Keyword-based answers used when the AI service is unavailable or no API key is set.
+const localCoachReply = (msg, firstName) => {
+  const has = (...words) => words.some((w) => msg.includes(w));
+
+  if (has('lose weight', 'weight loss', 'fat loss', 'burn fat', 'belly', 'slim')) {
+    return `${firstName}, fat loss comes from a steady calorie deficit (about 300-500 kcal/day), 2 g of protein per kg of bodyweight, 3-4 strength sessions a week and daily walking. Our AI Planner can build your exact plan.`;
+  }
+  if (has('muscle', 'bulk', 'gain weight', 'size', 'bigger')) {
+    return `To build muscle, ${firstName}: eat slightly above maintenance (+250-300 kcal), get 1.6-2 g of protein per kg, train each muscle twice a week and add reps or weight every 1-2 weeks. Sleep 7-9 hours.`;
+  }
+  if (has('protein', 'diet', 'calorie', 'macro', 'meal', 'nutrition', 'what to eat', 'food')) {
+    return `Build each meal around a protein (chicken, fish, eggs, dhal, tofu), a smart carb (red rice, sweet potato, oats) and vegetables. Aim for about 1.6-2 g of protein per kg daily. Try the AI Planner for a full meal plan with your macros.`;
+  }
+  if (has('workout', 'routine', 'exercise', 'program', 'split', 'plan')) {
+    return `Great question, ${firstName}! Open the AI Planner to get a weekly workout built for your goal, level and equipment, or pick a guided routine in the Workouts section (Push, Pull, Legs, Core).`;
+  }
+  if (has('cardio', 'run', 'running', 'hiit', 'stamina', 'endurance')) {
+    return `Mix steady cardio (20-40 min at a conversational pace) with one interval session a week, for example 30 seconds hard and 60 seconds easy for 8 rounds. Increase your weekly volume by about 10% at a time.`;
+  }
+  if (has('sore', 'recovery', 'rest day', 'sleep', 'overtrain')) {
+    return `Recovery is where you grow, ${firstName}. Sleep 7-9 hours, eat enough protein, stay hydrated and take at least 1-2 rest days a week. Light walking and stretching help soreness.`;
+  }
+  if (has('injury', 'injured', 'pain', 'hurt', 'sprain', 'strain')) {
+    return `Please stop the exercise that causes sharp pain, ${firstName}, and see a doctor or physiotherapist if it continues. I can suggest gentle alternatives once you have been checked.`;
+  }
+  if (has('supplement', 'creatine', 'whey', 'pre-workout', 'preworkout')) {
+    return `Food comes first. If you want supplements, the best-researched are whey protein (for convenience), creatine monohydrate (3-5 g daily) and vitamin D if your levels are low. Ask a doctor if you have any health condition.`;
+  }
+  if (has('stretch', 'flexib', 'mobility', 'yoga')) {
+    return `Spend 10 minutes daily on mobility: hip flexor stretch, hamstring stretch, thoracic rotations and cat-cow. Hold each stretch for 30-45 seconds and breathe slowly.`;
+  }
+  if (has('water', 'hydrat')) {
+    return `Aim for 2.5-3 litres of water a day, more when you train or the weather is hot. Pale yellow urine is a good sign you are hydrated.`;
+  }
+  if (has('lazy', 'motivat', 'quit', 'give up', 'bored', 'cant be bothered', "can't be bothered")) {
+    return `Motivation follows action, ${firstName}. Commit to just 10 minutes today. Once you start, momentum usually does the rest, and showing up on the hard days is what builds results.`;
+  }
+  if (has('beginner', 'start', 'new to', 'first time')) {
+    return `Welcome, ${firstName}! Start with 3 full-body sessions a week, learn the basic movements (squat, push, pull, hinge), and focus on good form before adding weight. The Workouts section has routines to follow.`;
+  }
+  if (has('price', 'cost', 'membership', 'join', 'fee')) {
+    return `You can compare our membership plans in the Pricing section on the home page, and join from the Join Now button.`;
+  }
+  if (has('hours', 'open', 'location', 'address', 'where are you', 'contact')) {
+    return `You will find our address, phone, email and opening hours in the Contact section at the bottom of the home page.`;
+  }
+  return null;
+};
 
 export const generateChatResponse = async (userMessage, userProfile) => {
   const msg = (userMessage || '').toLowerCase().trim();
@@ -181,8 +234,11 @@ export const generateChatResponse = async (userMessage, userProfile) => {
     "Success starts with discipline. Get back to the grind!"
   ];
 
+  const offlineReply = localCoachReply(msg, firstName);
+  const pickFallback = () => offlineReply || FALLBACKS[Math.floor(Math.random() * FALLBACKS.length)];
+
   if (!API_KEY || API_KEY === 'undefined') {
-    return FALLBACKS[Math.floor(Math.random() * FALLBACKS.length)];
+    return pickFallback();
   }
 
   const body = {
@@ -213,5 +269,5 @@ export const generateChatResponse = async (userMessage, userProfile) => {
     }
   }
   
-  return FALLBACKS[Math.floor(Math.random() * FALLBACKS.length)];
+  return pickFallback();
 };

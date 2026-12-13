@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
+import DemoModeNotice from '../components/DemoModeNotice';
 import { User, Mail, Lock, CreditCard, CheckCircle2 } from 'lucide-react';
 
 const PLANS = [
@@ -20,8 +21,37 @@ export default function Register() {
     plan: 'Pro'
   });
   const [error, setError] = useState('');
-  const { register, loginAsGuest } = useAuth();
+  const { register, login, loginAsGuest } = useAuth();
   const navigate = useNavigate();
+  const [mode, setMode] = useState('register'); // 'register' | 'login'
+  const [loginData, setLoginData] = useState({ email: '', password: '' });
+  const [submitting, setSubmitting] = useState(false);
+
+  const switchMode = (next) => {
+    setMode(next);
+    setError('');
+    setStep(1);
+  };
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setError('');
+
+    if (!loginData.email || !loginData.password) {
+      setError('Please enter your email and password');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await login(loginData.email.trim(), loginData.password);
+      navigate('/dashboard');
+    } catch (err) {
+      setError(err.message || 'Sign in failed. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const handleRegister = async (e) => {
     e.preventDefault();
@@ -58,12 +88,26 @@ export default function Register() {
             className="text-center mb-12"
           >
             <h1 className="font-heading text-5xl md:text-6xl text-white mb-4 uppercase tracking-tighter">
-              JOIN THE <span className="text-primary">FORGE</span>
+              {mode === 'register' ? <>JOIN THE <span className="text-primary">FORGE</span></> : <>WELCOME <span className="text-primary">BACK</span></>}
             </h1>
             <p className="text-white/40 max-w-lg mx-auto text-sm tracking-widest uppercase">
-              Start your transformation journey today with elite training and nutrition.
+              {mode === 'register'
+                ? 'Start your transformation journey today with elite training and nutrition.'
+                : 'Sign in to continue your training.'}
+            </p>
+            <p className="mt-5 text-sm text-white/50">
+              {mode === 'register' ? 'Already a member?' : 'New to ForgeX?'}{' '}
+              <button
+                type="button"
+                onClick={() => switchMode(mode === 'register' ? 'login' : 'register')}
+                className="font-bold text-primary hover:underline"
+              >
+                {mode === 'register' ? 'Sign in' : 'Create an account'}
+              </button>
             </p>
           </motion.div>
+
+          <DemoModeNotice />
           
           <AnimatePresence>
             {error && (
@@ -78,6 +122,61 @@ export default function Register() {
             )}
           </AnimatePresence>
 
+          {mode === 'login' ? (
+            <form
+              onSubmit={handleLogin}
+              className="mx-auto max-w-md space-y-6 rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl"
+            >
+              <div className="space-y-4">
+                <div>
+                  <label htmlFor="login-email" className="block text-[10px] font-bold tracking-[0.2em] uppercase text-white/40 mb-2 ml-1">Email Address</label>
+                  <div className="relative group">
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20 group-focus-within:text-primary transition-colors" />
+                    <input
+                      id="login-email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="your@email.com"
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all text-sm"
+                      value={loginData.email}
+                      onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="login-password" className="block text-[10px] font-bold tracking-[0.2em] uppercase text-white/40 mb-2 ml-1">Password</label>
+                  <div className="relative group">
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20 group-focus-within:text-primary transition-colors" />
+                    <input
+                      id="login-password"
+                      type="password"
+                      autoComplete="current-password"
+                      placeholder="••••••••"
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all text-sm"
+                      value={loginData.password}
+                      onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full bg-primary text-black font-bold py-4 rounded-2xl tracking-widest uppercase text-xs hover:bg-white disabled:opacity-60 transition-all duration-300"
+              >
+                {submitting ? 'Signing in...' : 'Sign In'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => { loginAsGuest(); navigate('/dashboard'); }}
+                className="w-full bg-white/5 border border-white/10 text-white font-bold py-4 rounded-2xl tracking-widest uppercase text-xs hover:bg-white/10 transition-all"
+              >
+                Continue as Guest
+              </button>
+            </form>
+          ) : (
           <div className="grid md:grid-cols-5 gap-8 items-start">
             {/* Steps Indicator */}
             <div className="md:col-span-1 space-y-4">
@@ -239,6 +338,7 @@ export default function Register() {
               </AnimatePresence>
             </div>
           </div>
+          )}
         </div>
       </div>
     </div>
