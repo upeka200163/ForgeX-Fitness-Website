@@ -26,7 +26,7 @@ const Navbar = () => {
   const navigate = useNavigate();
   const isAiPage = location.pathname === '/ai-planner';
   const isDashboardPage = location.pathname === '/dashboard';
-  const appPages = ['/dashboard', '/classes', '/workouts', '/progress', '/settings', '/ai-planner'];
+  const appPages = ['/dashboard', '/classes', '/workouts', '/progress', '/settings', '/knowledge', '/ai-planner'];
   const isAppPage = appPages.includes(location.pathname);
 
   useEffect(() => {

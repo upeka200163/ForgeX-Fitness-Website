@@ -6,8 +6,10 @@ import { TrendingUp, Scale, Target, Activity } from 'lucide-react';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, AreaChart, Area } from 'recharts';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
+import { useChartTheme } from '../hooks/useChartTheme';
 
 const Progress = () => {
+  const chart = useChartTheme();
   const { user } = useAuth();
   const [workoutHistory, setWorkoutHistory] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(true);
@@ -50,7 +52,7 @@ const Progress = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#050505] bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#111] via-[#050505] to-black text-white font-sans pb-32">
+    <div className="fx-app min-h-screen bg-[#050505] bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#111] via-[#050505] to-black text-white font-sans pb-32">
       <Navbar />
       <Sidebar />
       
@@ -128,11 +130,11 @@ const Progress = () => {
                         <stop offset="95%" stopColor="#d3a523" stopOpacity={0}/>
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                    <XAxis dataKey="month" stroke="rgba(255,255,255,0.3)" fontSize={10} tickLine={false} axisLine={false} />
-                    <YAxis domain={['dataMin - 2', 'dataMax + 2']} stroke="rgba(255,255,255,0.3)" fontSize={10} tickLine={false} axisLine={false} width={30} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} vertical={false} />
+                    <XAxis dataKey="month" stroke={chart.axisLine} fontSize={10} tickLine={false} axisLine={false} />
+                    <YAxis domain={['dataMin - 2', 'dataMax + 2']} stroke={chart.axisLine} fontSize={10} tickLine={false} axisLine={false} width={30} />
                     <Tooltip 
-                      contentStyle={{ backgroundColor: 'rgba(0,0,0,0.8)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px' }}
+                      contentStyle={{ backgroundColor: chart.tooltipBgSoft, border: `1px solid ${chart.tooltipBorder}`, borderRadius: '12px', color: chart.tooltipText }}
                       itemStyle={{ color: '#d3a523', fontWeight: 'bold' }}
                     />
                     <Area type="monotone" dataKey="weight" stroke="#d3a523" strokeWidth={3} fillOpacity={1} fill="url(#colorWeight)" />
@@ -146,13 +148,13 @@ const Progress = () => {
               <div className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={bodyFatData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                    <XAxis dataKey="month" stroke="rgba(255,255,255,0.3)" fontSize={10} tickLine={false} axisLine={false} />
-                    <YAxis stroke="rgba(255,255,255,0.3)" fontSize={10} tickLine={false} axisLine={false} width={30} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} vertical={false} />
+                    <XAxis dataKey="month" stroke={chart.axisLine} fontSize={10} tickLine={false} axisLine={false} />
+                    <YAxis stroke={chart.axisLine} fontSize={10} tickLine={false} axisLine={false} width={30} />
                     <Tooltip 
-                      contentStyle={{ backgroundColor: 'rgba(0,0,0,0.8)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px' }}
+                      contentStyle={{ backgroundColor: chart.tooltipBgSoft, border: `1px solid ${chart.tooltipBorder}`, borderRadius: '12px', color: chart.tooltipText }}
                       itemStyle={{ color: '#3b82f6', fontWeight: 'bold' }}
-                      cursor={{ fill: 'rgba(255,255,255,0.05)' }}
+                      cursor={{ fill: chart.cursor }}
                     />
                     <Bar dataKey="fat" fill="#3b82f6" radius={[4, 4, 0, 0]} />
                   </BarChart>

@@ -85,7 +85,7 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white selection:bg-primary selection:text-black">
+    <div className="fx-app min-h-screen bg-black text-white selection:bg-primary selection:text-black">
       <Navbar />
       
       <div className="pt-32 pb-20 px-4 relative overflow-hidden">

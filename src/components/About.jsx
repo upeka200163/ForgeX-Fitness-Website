@@ -38,7 +38,7 @@ const About = () => {
               WE ARE <span className="text-primary">FORGEX</span>
             </h2>
             
-            <div className="max-w-[560px] space-y-6 mb-10 text-white/70">
+            <div className="max-w-[560px] space-y-6 mb-10 text-light/70">
               <p className="text-[15px] md:text-lg font-light leading-relaxed tracking-wide">
                 ForgeX was built for people who are serious about transformation. Since 2025, we have been the city's most trusted fitness destination — combining world-class facilities with coaches who genuinely invest in your progress.
               </p>
@@ -66,9 +66,9 @@ const About = () => {
                     visible: { opacity: 1, y: 0 },
                     hidden: { opacity: 0, y: 10 }
                   }}
-                  className="border border-white/10 px-6 py-3 hover:border-primary hover:bg-primary/5 transition-all duration-500 cursor-default group"
+                  className="border border-light/15 px-6 py-3 hover:border-primary hover:bg-primary/5 transition-all duration-500 cursor-default group"
                 >
-                  <span className="text-white/60 group-hover:text-primary text-[10px] md:text-xs tracking-[0.2em] font-bold uppercase transition-colors">{tag}</span>
+                  <span className="text-light/60 group-hover:text-primary text-[10px] md:text-xs tracking-[0.2em] font-bold uppercase transition-colors">{tag}</span>
                 </motion.div>
               ))}
             </motion.div>

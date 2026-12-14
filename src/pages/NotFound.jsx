@@ -7,7 +7,7 @@ const NotFound = () => {
   const { user } = useAuth();
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white flex flex-col">
+    <div className="fx-app min-h-screen bg-[#050505] text-white flex flex-col">
       <Navbar />
       <main className="flex-1 flex flex-col items-center justify-center text-center px-6 pt-32 pb-20">
         <p className="text-primary text-[11px] font-bold tracking-[0.3em] uppercase mb-4">Error 404</p>

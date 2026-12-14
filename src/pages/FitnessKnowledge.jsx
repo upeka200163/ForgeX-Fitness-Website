@@ -67,7 +67,7 @@ const PRO_TIPS = [
   { title: 'Warm-up First', text: 'A 5-10 min dynamic warm-up prevents tears and improves performance.', icon: Flame },
 ];
 
-const SectionHeader = ({ title, subtitle }) => (
+const SectionHeader = ({ title, subtitle, icon: Icon }) => (
   <div className="flex flex-col mb-10">
     <div className="flex items-center gap-3 mb-2">
       <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
@@ -83,7 +83,7 @@ export default function FitnessKnowledge() {
   const [activeCategory, setActiveCategory] = React.useState('nutrition');
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-primary selection:text-black pb-32">
+    <div className="fx-app min-h-screen bg-[#050505] text-white selection:bg-primary selection:text-black pb-32">
       <Navbar />
       <Sidebar />
 

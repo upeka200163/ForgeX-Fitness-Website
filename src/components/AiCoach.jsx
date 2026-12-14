@@ -52,7 +52,7 @@ const AiCoach = () => {
   ];
 
   return (
-    <>
+    <div className="fx-app">
       {/* Floating Toggle Button */}
       <motion.button
         initial={{ scale: 0, opacity: 0 }}
@@ -174,7 +174,7 @@ const AiCoach = () => {
           </div>
         )}
       </AnimatePresence>
-    </>
+    </div>
   );
 };
 
