@@ -27,7 +27,7 @@ export default defineConfig([
         'error',
         { allowConstantExport: true, allowExportNames: ['useAuth', 'useTheme'] },
       ],
-      'no-unused-vars': ['error', { varsIgnorePattern: '^([A-Z_]|motion$)' }],
+      'no-unused-vars': ['error', { varsIgnorePattern: '^([A-Z_]|motion$)', argsIgnorePattern: '^[A-Z_]' }],
     },
   },
 ])

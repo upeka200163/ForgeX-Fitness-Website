@@ -71,7 +71,7 @@ const Testimonials = () => {
             <motion.div 
               key={item.name}
               variants={itemVariants}
-              className="group relative bg-zinc-900/50 border border-white/5 p-12 backdrop-blur-sm hover:border-primary/20 transition-all duration-500 flex flex-col justify-between"
+              className="group relative bg-black/[0.03] dark:bg-zinc-900/50 border border-black/10 dark:border-white/5 p-12 backdrop-blur-sm hover:border-primary/20 transition-all duration-500 flex flex-col justify-between"
             >
               {/* Quote Icon */}
               <div className="text-primary/20 text-6xl font-serif absolute top-8 right-12 group-hover:text-primary/40 transition-colors duration-500">
@@ -88,7 +88,7 @@ const Testimonials = () => {
                   ))}
                 </div>
 
-                <p className="text-white/80 text-lg leading-relaxed font-light tracking-wide mb-12 italic group-hover:text-white transition-colors duration-500 uppercase">
+                <p className="text-light/80 text-lg leading-relaxed font-light tracking-wide mb-12 italic group-hover:text-light transition-colors duration-500 uppercase">
                   {item.text}
                 </p>
               </div>

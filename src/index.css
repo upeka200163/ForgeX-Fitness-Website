@@ -1,6 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap');
 
 @import "tailwindcss";
+@import "./light-theme.css";
+
+/* Make the `dark:` variant follow the .dark class (set by the theme toggle), not the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --color-primary: #D3A523;
@@ -59,4 +63,15 @@ h1, h2, h3, h4, h5, h6 {
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(211, 165, 35, 0.5);
+}
+
+
+/* Leave room for the fixed bottom tab bar on small screens (member area). */
+body:has(.fx-tabbar) {
+  padding-bottom: 4.5rem;
+}
+@media (min-width: 1024px) {
+  body:has(.fx-tabbar) {
+    padding-bottom: 0;
+  }
 }

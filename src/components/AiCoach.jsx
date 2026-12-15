@@ -52,7 +52,7 @@ const AiCoach = () => {
   ];
 
   return (
-    <>
+    <div className="fx-app">
       {/* Floating Toggle Button */}
       <motion.button
         initial={{ scale: 0, opacity: 0 }}
@@ -60,7 +60,7 @@ const AiCoach = () => {
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-8 right-8 w-16 h-16 bg-primary rounded-full flex items-center justify-center text-black shadow-[0_0_30px_rgba(211,165,35,0.4)] z-[60] group overflow-hidden"
+        className="fixed bottom-24 right-4 lg:bottom-8 lg:right-8 w-14 h-14 lg:w-16 lg:h-16 bg-primary rounded-full flex items-center justify-center text-black shadow-[0_0_30px_rgba(211,165,35,0.4)] z-[60] group overflow-hidden"
       >
         <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
         <MessageSquare className="w-7 h-7" />
@@ -174,7 +174,7 @@ const AiCoach = () => {
           </div>
         )}
       </AnimatePresence>
-    </>
+    </div>
   );
 };
 

@@ -98,7 +98,7 @@ const Pricing = () => {
             <motion.div 
               key={plan.name}
               variants={itemVariants}
-              className={`relative group bg-zinc-900/40 border border-white/5 p-10 backdrop-blur-md transition-all duration-500 hover:border-primary/30 flex flex-col justify-between h-full ${plan.isPopular ? 'border-primary/20 shadow-2xl shadow-primary/5 scale-105 z-10' : ''}`}
+              className={`relative group bg-black/[0.03] dark:bg-zinc-900/40 border border-black/10 dark:border-white/5 p-10 backdrop-blur-md transition-all duration-500 hover:border-primary/30 flex flex-col justify-between h-full ${plan.isPopular ? 'border-primary/20 shadow-2xl shadow-primary/5 scale-105 z-10' : ''}`}
             >
               {plan.isPopular && (
                 <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-black font-bold text-[10px] tracking-widest uppercase px-6 py-2 rounded-sm shadow-xl shadow-primary/20">
@@ -112,14 +112,14 @@ const Pricing = () => {
                     <span className="text-primary text-[10px] font-bold tracking-[0.3em] uppercase block mb-3">{plan.name}</span>
                     <div className="flex items-baseline">
                       <span className="text-light text-6xl font-heading tracking-tighter">{plan.price}</span>
-                      <span className="text-white/40 text-sm ml-2 font-light uppercase tracking-widest">{plan.period}</span>
+                      <span className="text-light/50 text-sm ml-2 font-light uppercase tracking-widest">{plan.period}</span>
                     </div>
                   </div>
                 </div>
                 
                 <ul className="space-y-5 mb-12">
                   {plan.features.map((feature, i) => (
-                    <li key={i} className="flex items-center gap-4 text-white/70 group-hover:text-white/100 transition-colors duration-300">
+                    <li key={i} className="flex items-center gap-4 text-light/70 group-hover:text-light transition-colors duration-300">
                       <div className="w-1.5 h-1.5 rounded-full bg-primary/40 group-hover:bg-primary transition-colors"></div>
                       <span className="text-[15px] font-light tracking-wide">{feature}</span>
                     </li>
@@ -131,7 +131,7 @@ const Pricing = () => {
                 onClick={() => navigate(user ? '/dashboard' : '/register')}
                 className={`w-full py-5 px-6 font-bold tracking-[0.2em] text-[11px] uppercase transition-all duration-500 rounded-sm border ${plan.isPopular 
                   ? 'bg-primary text-black border-primary hover:bg-light hover:border-light hover:text-black' 
-                  : 'bg-transparent text-white border-white/20 hover:bg-white hover:text-black hover:border-white'}`}
+                  : 'bg-transparent text-light border-light/20 hover:bg-light hover:text-dark hover:border-light'}`}
               >
                 START YOUR STORY
               </button>

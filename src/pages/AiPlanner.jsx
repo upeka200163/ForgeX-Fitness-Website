@@ -4,6 +4,7 @@ import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recha
 import Navbar from '../components/Navbar';
 import { generateFitnessPlan } from '../services/geminiService';
 import { sanitizeCalorieTarget } from '../services/localPlanner';
+import { useChartTheme } from '../hooks/useChartTheme';
 
 const GOALS = [
   { id: 'Weight Loss', icon: '🔥', desc: 'Burn fat & get lean' },
@@ -72,6 +73,7 @@ const Input = ({ label, placeholder, type = 'text', value, onChange, required, o
 );
 
 export default function AiPlanner() {
+  const chart = useChartTheme();
   const [step, setStep] = useState(() => {
     const saved = localStorage.getItem('forgex_planner_step');
     return saved ? parseInt(saved) : 1;
@@ -168,7 +170,7 @@ export default function AiPlanner() {
   );
 
   if (plan) return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="fx-app min-h-screen bg-black text-white">
       <Navbar />
       <div className="max-w-5xl mx-auto px-4 md:px-8 pt-28 pb-20">
         {/* Header */}
@@ -293,8 +295,8 @@ export default function AiPlanner() {
                   ]} cx="50%" cy="50%" innerRadius={65} outerRadius={100} paddingAngle={4} dataKey="value">
                     {MACRO_COLORS.map((color, i) => <Cell key={i} fill={color} />)}
                   </Pie>
-                  <Tooltip formatter={(v, n) => [`${v}g`, n]} contentStyle={{ background: '#111', border: '1px solid #333', borderRadius: '12px', color: '#fff' }} />
-                  <Legend formatter={(v) => <span style={{ color: '#ffffff99', fontSize: 12 }}>{v}</span>} />
+                  <Tooltip formatter={(v, n) => [`${v}g`, n]} contentStyle={{ background: chart.tooltipBg, border: `1px solid ${chart.tooltipBorder}`, borderRadius: '12px', color: chart.tooltipText }} />
+                  <Legend formatter={(v) => <span style={{ color: chart.legend, fontSize: 12 }}>{v}</span>} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -334,7 +336,7 @@ export default function AiPlanner() {
 
   // ── FORM ──
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="fx-app min-h-screen bg-black text-white">
       <Navbar />
       <div className="max-w-2xl mx-auto px-4 md:px-8 pt-28 pb-20">
 

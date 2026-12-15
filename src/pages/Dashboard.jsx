@@ -13,6 +13,7 @@ import { supabase } from '../lib/supabase';
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid
 } from 'recharts';
+import { useChartTheme } from '../hooks/useChartTheme';
 
 const WEIGHT_DATA = [
   { week: 'W1', weight: 82.5 },
@@ -103,6 +104,7 @@ const ALL_BADGES = [
 ];
 
 const Dashboard = () => {
+  const chart = useChartTheme();
   const { user, logout, updateBadges } = useAuth();
   const [leaderboard, setLeaderboard] = useState([]);
 
@@ -289,7 +291,7 @@ const Dashboard = () => {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-[#050505] bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#111] via-[#050505] to-black text-white selection:bg-primary selection:text-black font-sans pb-32">
+    <div className="fx-app min-h-screen bg-[#050505] bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#111] via-[#050505] to-black text-white selection:bg-primary selection:text-black font-sans pb-32">
       <Navbar />
       <Sidebar />
 
@@ -595,10 +597,10 @@ const Dashboard = () => {
                   <div className="h-[200px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={WEIGHT_DATA} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
-                        <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 10 }} />
-                        <YAxis domain={['dataMin - 2', 'dataMax + 2']} axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 10 }} />
-                        <Tooltip contentStyle={{ backgroundColor: '#111', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px' }} />
-                        <Line type="monotone" dataKey="weight" stroke="#d3a523" strokeWidth={4} dot={{ r: 4, fill: '#111', stroke: '#d3a523', strokeWidth: 2 }} activeDot={{ r: 6 }} />
+                        <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{ fill: chart.axis, fontSize: 10 }} />
+                        <YAxis domain={['dataMin - 2', 'dataMax + 2']} axisLine={false} tickLine={false} tick={{ fill: chart.axis, fontSize: 10 }} />
+                        <Tooltip contentStyle={{ backgroundColor: chart.tooltipBg, border: `1px solid ${chart.tooltipBorder}`, borderRadius: '12px', color: chart.tooltipText }} />
+                        <Line type="monotone" dataKey="weight" stroke="#d3a523" strokeWidth={4} dot={{ r: 4, fill: chart.dotFill, stroke: '#d3a523', strokeWidth: 2 }} activeDot={{ r: 6 }} />
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
@@ -617,12 +619,12 @@ const Dashboard = () => {
                   <div className="h-[200px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={MEASUREMENTS_DATA} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
-                        <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 10 }} />
-                        <YAxis axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 10 }} />
-                        <Tooltip cursor={{ fill: 'rgba(255,255,255,0.02)' }} contentStyle={{ backgroundColor: '#111', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px' }} />
+                        <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: chart.axis, fontSize: 10 }} />
+                        <YAxis axisLine={false} tickLine={false} tick={{ fill: chart.axis, fontSize: 10 }} />
+                        <Tooltip cursor={{ fill: chart.cursor }} contentStyle={{ backgroundColor: chart.tooltipBg, border: `1px solid ${chart.tooltipBorder}`, borderRadius: '12px', color: chart.tooltipText }} />
                         <Bar dataKey="chest" fill="#d3a523" radius={[4, 4, 0, 0]} barSize={8} />
-                        <Bar dataKey="waist" fill="#ffffff" radius={[4, 4, 0, 0]} barSize={8} opacity={0.6} />
-                        <Bar dataKey="arms" fill="#ffffff" radius={[4, 4, 0, 0]} barSize={8} opacity={0.2} />
+                        <Bar dataKey="waist" fill={chart.barNeutral} radius={[4, 4, 0, 0]} barSize={8} opacity={0.6} />
+                        <Bar dataKey="arms" fill={chart.barNeutral} radius={[4, 4, 0, 0]} barSize={8} opacity={0.2} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -1099,7 +1101,7 @@ const Dashboard = () => {
           {/* FLOATING ACTION BAR (Gen-Z Mobile App Feel) */}
           <motion.div
             initial={{ y: 100 }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 200, damping: 20 }}
-            className="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-black/60 backdrop-blur-3xl border border-white/10 p-2 rounded-full shadow-[0_10px_40px_rgba(0,0,0,0.8)] z-50 flex lg:hidden items-center gap-2"
+            className="fixed bottom-24 lg:bottom-6 left-1/2 transform -translate-x-1/2 bg-black/60 backdrop-blur-3xl border border-white/10 p-2 rounded-full shadow-[0_10px_40px_rgba(0,0,0,0.8)] z-50 flex lg:hidden items-center gap-2"
           >
             <button onClick={() => showToast('QR check-in is coming soon.')} aria-label="Scan QR check-in" className="flex flex-col items-center justify-center w-16 h-16 rounded-full hover:bg-white/10 transition-all group">
               <QrCode className="w-6 h-6 text-white/70 group-hover:text-white transition-colors mb-1" />

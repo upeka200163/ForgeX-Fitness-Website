@@ -1,6 +1,8 @@
 import { generateLocalPlan } from './localPlanner';
 
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
+// Ignore the placeholder value copied from .env.example.
+const RAW_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
+const API_KEY = /^your[-_ ]/i.test(RAW_API_KEY || '') ? '' : RAW_API_KEY;
 
 // Informational logs are shown in development only.
 const debug = (...args) => {
