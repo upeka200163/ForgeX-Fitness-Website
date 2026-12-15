@@ -41,7 +41,7 @@ Authentication and data storage are handled by **Supabase**, and AI features are
 | **Pricing** | Membership plans |
 | **Trainers & Testimonials** | Trainer cards and a testimonial slider |
 | **Contact** | Lead form built with `react-hook-form` with real-time validation and success feedback |
-| **Theme** | Dark / Light mode with a manual toggle, persisted between visits |
+| **Theme** | Complete Dark / Light mode across the landing page and the member area, switched with the toggle and persisted between visits |
 
 ### 🤖 AI Features
 
@@ -56,9 +56,9 @@ Authentication and data storage are handled by **Supabase**, and AI features are
 | Page | What you get |
 | :--- | :--- |
 | **Dashboard** (`/dashboard`) | XP and level system, **achievement badges** (*Rookie Lifter, Consistent King, Heavy Lifter, Goal Crusher, Sleep Master, Hydration Hero, Forge Legend*), top-5 **leaderboard** (real members shown alongside sample competitors), live workout sync toggle (*Start / End Workout*), training schedule and a live gym-traffic widget |
-| **Classes** (`/classes`) | Class schedule (*HIIT Extreme, Core Power, Yoga Flow, Crossfit WOD*), coach selection, and an **Elite Calendar** with monthly and weekly views |
+| **Classes** (`/classes`) | Weekly timetable (*HIIT Extreme, Core Power, Yoga Flow, Crossfit WOD*) with a week strip and a full month calendar, coach selection, **bookings that persist** with reminders, a waitlist for full classes and a *My Bookings* list |
 | **Workouts** (`/workouts`) | Guided routines (*Push Day, Pull Day, Leg Day, Core Crusher*) with duration, level and target muscles. Completed workouts are **saved to Supabase** |
-| **Progress** (`/progress`) | **Weight Journey** area chart, **Body Fat Reduction** bar chart and a *Recent Activity* history loaded from your saved workouts |
+| **Progress** (`/progress`) | **Weight Journey** area chart, **Body Fat Reduction** bar chart, a *Recent Activity* history from your saved workouts and a **Body Metrics** calculator (BMI, healthy weight range, BMR and daily calorie targets) |
 | **Knowledge** (`/knowledge`) | Fitness knowledge base across *Nutrition, Training, Recovery and Lifestyle*, including foods to eat and to avoid |
 | **Settings** (`/settings`) | Personal info, notification preferences and account danger-zone actions |
 
@@ -127,6 +127,7 @@ Open the URL printed in the terminal (usually `http://localhost:5173`).
 | `npm run build` | Create an optimized production build in `dist/` |
 | `npm run preview` | Preview the production build locally |
 | `npm run lint` | Run ESLint |
+| `npm run theme:light` | Regenerate `src/light-theme.css` after adding colour classes to the member pages |
 
 ---
 

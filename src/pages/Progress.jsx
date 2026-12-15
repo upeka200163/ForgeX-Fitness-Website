@@ -7,6 +7,7 @@ import { LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContai
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { useChartTheme } from '../hooks/useChartTheme';
+import BodyMetrics from '../components/BodyMetrics';
 
 const Progress = () => {
   const chart = useChartTheme();
@@ -163,6 +164,7 @@ const Progress = () => {
             </motion.div>
           </div>
 
+          <BodyMetrics />
         </div>
       </div>
     </div>

@@ -1101,7 +1101,7 @@ const Dashboard = () => {
           {/* FLOATING ACTION BAR (Gen-Z Mobile App Feel) */}
           <motion.div
             initial={{ y: 100 }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 200, damping: 20 }}
-            className="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-black/60 backdrop-blur-3xl border border-white/10 p-2 rounded-full shadow-[0_10px_40px_rgba(0,0,0,0.8)] z-50 flex lg:hidden items-center gap-2"
+            className="fixed bottom-24 lg:bottom-6 left-1/2 transform -translate-x-1/2 bg-black/60 backdrop-blur-3xl border border-white/10 p-2 rounded-full shadow-[0_10px_40px_rgba(0,0,0,0.8)] z-50 flex lg:hidden items-center gap-2"
           >
             <button onClick={() => showToast('QR check-in is coming soon.')} aria-label="Scan QR check-in" className="flex flex-col items-center justify-center w-16 h-16 rounded-full hover:bg-white/10 transition-all group">
               <QrCode className="w-6 h-6 text-white/70 group-hover:text-white transition-colors mb-1" />

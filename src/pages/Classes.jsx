@@ -231,7 +231,7 @@ const Classes = () => {
                     </div>
                     <div className="font-heading text-2xl leading-tight sm:text-3xl">{day.getDate()}</div>
                     <div className={`text-[9px] font-bold uppercase tracking-wider ${isSelected ? 'text-black/70' : isToday ? 'text-primary' : 'text-white/30'}`}>
-                      {isToday ? 'Today' : `${count} class${count === 1 ? '' : 'es'}`}
+                      {isToday ? 'Today' : <span className="hidden sm:inline">{`${count} class${count === 1 ? '' : 'es'}`}</span>}
                     </div>
                   </button>
                 );
