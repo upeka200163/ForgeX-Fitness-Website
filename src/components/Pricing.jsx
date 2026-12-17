@@ -2,50 +2,19 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { PLANS } from '../constants/plans';
 
 const Pricing = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const plans = [
-    {
-      name: "STARTER",
-      price: "$29",
-      period: "/month",
-      features: [
-        "Personalized Workout Plans",
-        "Full Gym Access (Peak)",
-        "Water & Towel Service",
-        "Locker Room Access"
-      ],
-      isPopular: false
-    },
-    {
-      name: "ELITE",
-      price: "$49",
-      period: "/month",
-      features: [
-        "24/7 Premium Access",
-        "Unlimited Group Classes",
-        "Monthly 1-on-1 Training",
-        "Cryotherapy & Recovery",
-        "Nutrition Consultation"
-      ],
-      isPopular: true
-    },
-    {
-      name: "PREMIUM",
-      price: "$89",
-      period: "/month",
-      features: [
-        "Everything in Elite",
-        "Private VIP Lounge",
-        "Weekly PT Sessions",
-        "Free Guest Pass Always",
-        "Custom Performance Kit"
-      ],
-      isPopular: false
-    }
-  ];
+  const plans = PLANS.map((plan) => ({
+    id: plan.id,
+    name: plan.name.toUpperCase(),
+    price: `$${plan.price}`,
+    period: '/month',
+    features: plan.features,
+    isPopular: plan.popular,
+  }));
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -128,7 +97,7 @@ const Pricing = () => {
               </div>
               
               <button 
-                onClick={() => navigate(user ? '/dashboard' : '/register')}
+                onClick={() => navigate(user ? '/settings#billing' : `/register?plan=${plan.id}`)}
                 className={`w-full py-5 px-6 font-bold tracking-[0.2em] text-[11px] uppercase transition-all duration-500 rounded-sm border ${plan.isPopular 
                   ? 'bg-primary text-black border-primary hover:bg-light hover:border-light hover:text-black' 
                   : 'bg-transparent text-light border-light/20 hover:bg-light hover:text-dark hover:border-light'}`}
