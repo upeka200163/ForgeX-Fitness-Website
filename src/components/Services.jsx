@@ -9,6 +9,7 @@ import 'swiper/css';
 import 'swiper/css/effect-coverflow';
 import 'swiper/css/pagination';
 import 'swiper/css/navigation';
+import { scrollToSection } from '../utils/scrollToSection';
 
 const ServiceIcon = ({ type }) => {
   switch (type) {
@@ -20,6 +21,22 @@ const ServiceIcon = ({ type }) => {
     case 'nutrition': return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-8 h-8"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7l-2 4h4l-2 4" strokeLinecap="round" strokeLinejoin="round"/></svg>;
     default: return null;
   }
+};
+
+// Maps a service name to the matching option in the contact form's programme list.
+const interestFor = (title = '') => {
+  const t = title.toLowerCase();
+  if (t.includes('strength') || t.includes('body')) return 'strength';
+  if (t.includes('combat') || t.includes('martial')) return 'combat';
+  if (t.includes('hiit') || t.includes('cardio') || t.includes('endurance')) return 'hiit';
+  if (t.includes('personal') || t.includes('coaching')) return 'personal';
+  return '';
+};
+
+// Pre-selects the service in the contact form and scrolls to it.
+const enquireAbout = (title) => {
+  window.dispatchEvent(new CustomEvent('forgex:interest', { detail: { value: interestFor(title) } }));
+  scrollToSection('contact');
 };
 
 const ServiceCard = ({ title, category, description, icon, index }) => {
@@ -46,10 +63,15 @@ const ServiceCard = ({ title, category, description, icon, index }) => {
             {description}
           </p>
         </div>
-        <div className="flex items-center gap-4 group/btn cursor-pointer">
+        <button
+          type="button"
+          onClick={() => enquireAbout(title)}
+          aria-label={`Enquire about ${title}`}
+          className="flex items-center gap-4 group/btn cursor-pointer text-left"
+        >
           <div className="w-8 h-[2px] bg-primary group-hover/btn:w-12 transition-all duration-500"></div>
           <span className="text-black dark:text-white text-[11px] font-bold tracking-[0.2em] uppercase">Explore</span>
-        </div>
+        </button>
       </div>
       <div className="absolute bottom-0 left-0 w-0 h-1 bg-primary group-hover:w-full transition-all duration-700"></div>
     </div>

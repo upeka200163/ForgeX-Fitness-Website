@@ -8,6 +8,7 @@ import Services from '../components/Services';
 import Pricing from '../components/Pricing';
 import Trainers from '../components/Trainers';
 import Testimonials from '../components/Testimonials';
+import FAQ from '../components/FAQ';
 import Contact from '../components/Contact';
 import Footer from '../components/Footer';
 
@@ -23,6 +24,7 @@ const LandingPage = () => {
       <Pricing />
       <Trainers />
       <Testimonials />
+      <FAQ />
       <Contact />
       <Footer />
     </div>

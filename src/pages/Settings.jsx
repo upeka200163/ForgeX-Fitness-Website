@@ -5,6 +5,7 @@ import Sidebar from '../components/Sidebar';
 import { User, Bell, Shield, CreditCard, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import BillingSection from '../components/BillingSection';
 
 const PREFS_KEY = 'forgex_notification_prefs';
 const DEFAULT_PREFS = { reminders: true, reports: true, offers: true };
@@ -105,6 +106,8 @@ const Settings = () => {
                 {saveStatus === 'error' && <span role="alert" className="text-[10px] font-bold uppercase tracking-widest text-red-400">{saveError}</span>}
               </div>
             </motion.div>
+
+            <BillingSection />
 
             {/* Notifications */}
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="bg-white/5 border border-white/10 rounded-[2rem] p-8 backdrop-blur-xl">

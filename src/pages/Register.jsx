@@ -1,26 +1,28 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
 import DemoModeNotice from '../components/DemoModeNotice';
 import AuthAlert from '../components/AuthAlert';
 import { describeAuthError } from '../utils/authErrors';
-import { User, Mail, Lock, CreditCard, CheckCircle2 } from 'lucide-react';
-
-const PLANS = [
-  { id: 'Basic', price: '29', features: ['Gym Access', 'Standard Locker', '1 Trainer Session'] },
-  { id: 'Pro', price: '49', features: ['24/7 Access', 'Private Locker', 'Personal Trainer', 'Diet Plan'] },
-  { id: 'Elite', price: '79', features: ['All Pro Features', 'Massage & Spa', 'Guest Passes', 'Priority Support'] },
-];
+import PlanPicker from '../components/PlanPicker';
+import PaymentStep from '../components/PaymentStep';
+import CheckoutSuccess from '../components/CheckoutSuccess';
+import { DEFAULT_PLAN_ID, getPlan } from '../constants/plans';
+import { buildCheckoutRecords, saveMembershipData, savePendingMembership } from '../utils/membership';
+import { User, Mail, Lock, CheckCircle2 } from 'lucide-react';
 
 export default function Register() {
   const [step, setStep] = useState(1);
+  const [searchParams] = useSearchParams();
+  const requestedPlan = searchParams.get('plan');
+  const [planId, setPlanId] = useState(getPlan(requestedPlan) ? requestedPlan : DEFAULT_PLAN_ID);
+  const [result, setResult] = useState(null);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     password: '',
-    plan: 'Pro'
   });
   const [notice, setNotice] = useState(null);
   // Simple validation messages
@@ -65,30 +67,50 @@ export default function Register() {
     }
   };
 
-  const handleRegister = async (e) => {
+  const handleDetailsSubmit = (e) => {
     e.preventDefault();
     setError('');
-    
-    if (!formData.name || !formData.email || !formData.password) {
+    if (!formData.name.trim() || !formData.email.trim() || !formData.password) {
       setError('Please fill all fields');
       return;
     }
-
-    try {
-      await register(formData);
-      // If registration is successful, navigation will happen via AuthContext state change 
-      // or we can manually navigate here.
-      navigate('/dashboard');
-    } catch (err) {
-      setNotice(describeAuthError(err));
+    if (formData.password.length < 6) {
+      setNotice(describeAuthError(new Error('Password should be at least 6 characters.')));
+      return;
     }
+    setStep(2);
+  };
+
+  // Runs after the payment step succeeds: create the account, then store the membership.
+  const completeCheckout = async ({ method, card, promo, amount }) => {
+    const records = buildCheckoutRecords({ plan: getPlan(planId), method, card, promo, amount });
+    const summary = { membership: records.membership, payment: records.payments[0] };
+
+    let userId;
+    try {
+      const data = await register(formData);
+      userId = data?.user?.id;
+    } catch (err) {
+      if (err?.code === 'confirm_email') {
+        // The account exists but needs email confirmation: keep the membership until the first sign-in.
+        savePendingMembership(formData.email, records);
+        setResult({ ...summary, confirmEmail: true });
+        setStep(4);
+        return;
+      }
+      throw err;
+    }
+
+    if (userId) saveMembershipData(userId, records);
+    setResult(summary);
+    setStep(4);
   };
 
   return (
     <div className="fx-app min-h-screen bg-black text-white selection:bg-primary selection:text-black">
       <Navbar />
       
-      <div className="pt-32 pb-20 px-4 relative overflow-hidden">
+      <div className="pt-32 pb-20 px-4 relative overflow-clip">
         {/* Background Gradients */}
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px] -z-10 translate-x-1/2 -translate-y-1/2" />
         <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] -z-10 -translate-x-1/2 translate-y-1/2" />
@@ -107,7 +129,8 @@ export default function Register() {
                 ? 'Start your transformation journey today with elite training and nutrition.'
                 : 'Sign in to continue your training.'}
             </p>
-            <p className="mt-5 text-sm text-white/50">
+            {!(mode === 'register' && step === 4) && (
+              <p className="mt-5 text-sm text-white/50">
               {mode === 'register' ? 'Already a member?' : 'New to ForgeX?'}{' '}
               <button
                 type="button"
@@ -116,10 +139,11 @@ export default function Register() {
               >
                 {mode === 'register' ? 'Sign in' : 'Create an account'}
               </button>
-            </p>
+              </p>
+            )}
           </motion.div>
 
-          <DemoModeNotice />
+          {!(mode === 'register' && step === 4) && <DemoModeNotice />}
           
           <AnimatePresence>
             {notice && <AuthAlert notice={notice} onDismiss={() => setNotice(null)} onAction={handleNoticeAction} />}
@@ -180,34 +204,39 @@ export default function Register() {
               </button>
             </form>
           ) : (
-          <div className="grid md:grid-cols-5 gap-8 items-start">
-            {/* Steps Indicator */}
-            <div className="md:col-span-1 space-y-4">
-              {[1, 2].map((s) => (
-                <div key={s} className="flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all duration-500 ${
-                    step >= s ? 'bg-primary border-primary text-black font-bold' : 'border-white/10 text-white/20'
-                  }`}>
-                    {s}
-                  </div>
-                  <span className={`text-[10px] font-bold tracking-widest uppercase ${step >= s ? 'text-white' : 'text-white/20'}`}>
-                    {s === 1 ? 'Details' : 'Plan'}
-                  </span>
-                </div>
-              ))}
-            </div>
+          <div>
+            {/* Steps indicator */}
+            <ol className="mx-auto mb-10 flex max-w-md items-center justify-center" aria-label="Checkout progress">
+              {['Details', 'Plan', 'Payment'].map((label, index) => {
+                const number = index + 1;
+                const done = step > number || step === 4;
+                const active = step === number;
+                return (
+                  <li key={label} className="flex items-center" aria-current={active ? 'step' : undefined}>
+                    <div className="flex flex-col items-center gap-2">
+                      <div className={`flex h-10 w-10 items-center justify-center rounded-full border-2 transition-all duration-500 ${
+                        done || active ? 'border-primary bg-primary font-bold text-black' : 'border-white/10 text-white/20'
+                      }`}>
+                        {done ? <CheckCircle2 className="h-5 w-5" aria-hidden="true" /> : number}
+                      </div>
+                      <span className={`text-[10px] font-bold uppercase tracking-widest ${done || active ? 'text-white' : 'text-white/20'}`}>{label}</span>
+                    </div>
+                    {number < 3 && <div className={`mx-3 mb-6 h-0.5 w-12 sm:w-20 transition-colors duration-500 ${step > number ? 'bg-primary' : 'bg-white/10'}`} />}
+                  </li>
+                );
+              })}
+            </ol>
 
-            {/* Form Area */}
-            <div className="md:col-span-4">
-              <AnimatePresence mode="wait">
-                {step === 1 ? (
+            <AnimatePresence mode="wait">
+              {step === 1 && (
+                <div key="step1" className="mx-auto w-full max-w-xl">
                   <motion.form 
                     key="step1"
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -20 }}
                     className="bg-white/5 border border-white/10 p-8 rounded-3xl backdrop-blur-xl space-y-6"
-                    onSubmit={(e) => { e.preventDefault(); setStep(2); }}
+                    onSubmit={handleDetailsSubmit}
                   >
                     <div className="space-y-4">
                       <div>
@@ -276,70 +305,56 @@ export default function Register() {
                       Continue as Guest
                     </button>
                   </motion.form>
-                ) : (
-                  <motion.div 
-                    key="step2"
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    className="space-y-6"
-                  >
-                    <div className="grid md:grid-cols-3 gap-4">
-                      {PLANS.map((p) => (
-                        <div 
-                          key={p.id}
-                          onClick={() => setFormData({...formData, plan: p.id})}
-                          className={`p-6 rounded-3xl border cursor-pointer transition-all duration-300 relative overflow-hidden group ${
-                            formData.plan === p.id 
-                            ? 'bg-primary border-primary text-black' 
-                            : 'bg-white/5 border-white/10 text-white hover:border-white/30'
-                          }`}
-                        >
-                          <div className={`text-[10px] font-bold tracking-widest uppercase mb-1 ${formData.plan === p.id ? 'text-black/60' : 'text-white/40'}`}>
-                            {p.id}
-                          </div>
-                          <div className="flex items-baseline gap-1 mb-4">
-                            <span className="text-3xl font-heading tracking-tighter">${p.price}</span>
-                            <span className={`text-xs ${formData.plan === p.id ? 'text-black/60' : 'text-white/40'}`}>/mo</span>
-                          </div>
-                          <div className="space-y-2">
-                            {p.features.slice(0, 3).map((f) => (
-                              <div key={f} className="flex items-center gap-2">
-                                <CheckCircle2 className={`w-3 h-3 ${formData.plan === p.id ? 'text-black' : 'text-primary'}`} />
-                                <span className="text-[10px] font-medium opacity-80">{f}</span>
-                              </div>
-                            ))}
-                          </div>
-                          {formData.plan === p.id && (
-                            <motion.div layoutId="activePlan" className="absolute top-4 right-4 w-2 h-2 bg-black rounded-full" />
-                          )}
-                        </div>
-                      ))}
-                    </div>
+                </div>
+              )}
 
-                    <div className="bg-white/5 border border-white/10 p-6 rounded-3xl space-y-4">
-                      <div className="flex justify-between items-center text-[10px] font-bold tracking-widest uppercase text-white/40">
-                        <span>Total to pay</span>
-                        <span className="text-white text-lg font-heading">${PLANS.find(p => p.id === formData.plan).price}.00</span>
-                      </div>
-                      <button 
-                        onClick={handleRegister}
-                        className="w-full bg-primary text-black font-bold py-4 rounded-2xl tracking-widest uppercase text-xs hover:bg-white transition-all duration-300 shadow-[0_0_30px_rgba(211,165,35,0.3)] hover:shadow-none flex items-center justify-center gap-2"
-                      >
-                        <CreditCard className="w-4 h-4" />
-                        Complete Registration
-                      </button>
-                      <button 
-                        onClick={() => setStep(1)}
-                        className="w-full bg-transparent text-white/40 font-bold py-2 rounded-2xl tracking-widest uppercase text-[10px] hover:text-white transition-all"
-                      >
-                        Back to details
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+              {step === 2 && (
+                <motion.div key="step2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="mx-auto w-full max-w-5xl">
+                  <h2 className="mb-6 text-center font-heading text-3xl uppercase tracking-tight">Choose your plan</h2>
+                  <PlanPicker selectedId={planId} onSelect={setPlanId} />
+                  <div className="mx-auto mt-8 flex max-w-md flex-col gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setStep(3)}
+                      className="w-full rounded-2xl bg-primary py-4 text-xs font-bold uppercase tracking-widest text-black transition-all duration-300 hover:bg-white"
+                    >
+                      Continue to payment
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStep(1)}
+                      className="text-center text-[10px] font-bold uppercase tracking-[0.2em] text-white/30 transition-colors hover:text-white"
+                    >
+                      Back to details
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+
+              {step === 3 && (
+                <motion.div key="step3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="w-full">
+                  <PaymentStep
+                    plan={getPlan(planId)}
+                    memberName={formData.name}
+                    onBack={() => setStep(2)}
+                    onComplete={completeCheckout}
+                    onNoticeAction={handleNoticeAction}
+                  />
+                </motion.div>
+              )}
+
+              {step === 4 && result && (
+                <div key="step4">
+                  <CheckoutSuccess
+                    membership={result.membership}
+                    payment={result.payment}
+                    footnote={result.confirmEmail ? 'Your account needs email confirmation. Open the link we sent to your inbox, then sign in and your membership will be attached automatically.' : undefined}
+                    continueLabel={result.confirmEmail ? 'Go to sign in' : 'Go to dashboard'}
+                    onContinue={() => (result.confirmEmail ? switchMode('login') : navigate('/dashboard'))}
+                  />
+                </div>
+              )}
+            </AnimatePresence>
           </div>
           )}
         </div>

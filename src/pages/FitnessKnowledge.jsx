@@ -153,7 +153,7 @@ export default function FitnessKnowledge() {
             
             {/* Custom Pagination Style */}
             <div className="custom-pagination absolute bottom-8 right-12 z-20 flex gap-2" />
-            <style jsx global>{`
+            <style>{`
               .custom-pagination .swiper-pagination-bullet {
                 width: 30px;
                 height: 3px;

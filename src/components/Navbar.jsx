@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
-import { LogOut, User as UserIcon } from 'lucide-react';
+import ProfileMenu from './ProfileMenu';
 
 const ThemeIcon = ({ isDarkMode }) =>
   isDarkMode ? (
@@ -25,7 +25,6 @@ const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const isAiPage = location.pathname === '/ai-planner';
-  const isDashboardPage = location.pathname === '/dashboard';
   const appPages = ['/dashboard', '/classes', '/workouts', '/progress', '/settings', '/knowledge', '/ai-planner'];
   const isAppPage = appPages.includes(location.pathname);
 
@@ -124,19 +123,7 @@ const Navbar = () => {
             </Link>
 
             {user ? (
-              <div className="flex items-center gap-3">
-                <Link
-                  to="/dashboard"
-                  className={`flex items-center gap-2 px-6 py-2 rounded-full text-[11px] font-bold tracking-[0.2em] transition-all duration-300 ${
-                    isDashboardPage 
-                      ? 'bg-primary text-black' 
-                      : 'bg-white/5 border border-white/10 text-white hover:border-primary/50'
-                  }`}
-                >
-                  <UserIcon className="w-3.5 h-3.5" />
-                  DASHBOARD
-                </Link>
-              </div>
+              <ProfileMenu />
             ) : (
               <Link 
                 to="/register"

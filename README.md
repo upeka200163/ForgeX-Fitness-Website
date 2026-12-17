@@ -38,9 +38,10 @@ Authentication and data storage are handled by **Supabase**, and AI features are
 | **Hero, Stats & Marquee** | Animated entrance, key numbers and a scrolling brand ticker |
 | **About** | Brand story with team imagery |
 | **Services** | Searchable and filterable training programs in a custom Swiper carousel |
-| **Pricing** | Membership plans |
+| **Pricing** | Three membership plans (Starter, Elite, Premium) shared with the checkout; each button starts checkout with that plan selected |
+| **FAQ** | Accessible accordion answering the most common questions about plans, payments, cancelling, classes and the AI Planner |
 | **Trainers & Testimonials** | Trainer cards and a testimonial slider |
-| **Contact** | Lead form built with `react-hook-form` with real-time validation and success feedback |
+| **Contact** | Lead form built with `react-hook-form` with real-time validation and success feedback. *Explore* on a service card pre-selects that programme here |
 | **Theme** | Complete Dark / Light mode across the landing page and the member area, switched with the toggle and persisted between visits |
 
 ### 🤖 AI Features
@@ -58,13 +59,31 @@ Authentication and data storage are handled by **Supabase**, and AI features are
 | **Dashboard** (`/dashboard`) | XP and level system, **achievement badges** (*Rookie Lifter, Consistent King, Heavy Lifter, Goal Crusher, Sleep Master, Hydration Hero, Forge Legend*), top-5 **leaderboard** (real members shown alongside sample competitors), live workout sync toggle (*Start / End Workout*), training schedule and a live gym-traffic widget |
 | **Classes** (`/classes`) | Weekly timetable (*HIIT Extreme, Core Power, Yoga Flow, Crossfit WOD*) with a week strip and a full month calendar, coach selection, **bookings that persist** with reminders, a waitlist for full classes and a *My Bookings* list |
 | **Workouts** (`/workouts`) | Guided routines (*Push Day, Pull Day, Leg Day, Core Crusher*) with duration, level and target muscles. Completed workouts are **saved to Supabase** |
-| **Progress** (`/progress`) | **Weight Journey** area chart, **Body Fat Reduction** bar chart, a *Recent Activity* history from your saved workouts and a **Body Metrics** calculator (BMI, healthy weight range, BMR and daily calorie targets) |
+| **Progress** (`/progress`) | **Weight Journey** area chart, **Body Fat Reduction** bar chart, a *Recent Activity* history from your saved workouts and a **Hydration** tracker (daily water goal, 7-day chart, streak) and a **Body Metrics** calculator (BMI, healthy weight range, BMR and daily calorie targets) |
 | **Knowledge** (`/knowledge`) | Fitness knowledge base across *Nutrition, Training, Recovery and Lifestyle*, including foods to eat and to avoid |
-| **Settings** (`/settings`) | Personal info, notification preferences and account danger-zone actions |
+| **Settings** (`/settings`) | Personal info, **Membership & Billing** (plan, payment method, billing history, change plan, cancel / resume), notification preferences and account danger-zone actions |
+
+### 💳 Checkout & Membership
+
+Joining is a guided 3-step flow: **Details → Plan → Payment**, followed by a receipt.
+
+| Payment method | What happens |
+| :--- | :--- |
+| **Credit / Debit Card** | Live card preview, Visa / Mastercard / American Express detection, number formatting, Luhn check, expiry and security-code validation, promo codes (`FORGEX10`, `WELCOME20`) and an order summary. The membership is activated immediately |
+| **Bank Transfer** | Copy-able bank details and a payment reference. The membership stays *Awaiting payment* until confirmed |
+| **Pay at the Gym** | Reserve now and pay at reception. The membership stays *Awaiting payment* |
+
+Members can open **Settings → Membership & Billing** to see their plan, change it, cancel or resume it and review their billing history, and the profile menu shows their plan status at a glance.
+
+> [!IMPORTANT]
+> The checkout is a **demo**: no payment gateway is connected and **nothing is charged**. Card details are only validated in the browser; the full number and security code are never stored (only the brand and last four digits). Use card `4242 4242 4242 4242` with any future date, or `4000 0000 0000 0002` to see a declined payment.
+>
+> To accept real payments, connect a provider such as Stripe or PayHere in `src/components/PaymentStep.jsx`, replace the placeholder bank details in `src/constants/payment.js` and set `DEMO_CHECKOUT` to `false`. Social links live in `src/constants/social.js`.
 
 ### ⚙️ Under the Hood
 
 - 🔐 **Authentication**: email and password sign-up / sign-in via Supabase Auth, with protected routes
+- 👤 **Profile menu**: avatar menu in the navbar and dashboard with plan status, level and XP, stats, shortcuts, theme switch and sign out
 - ⚡ **Performance**: route-level code splitting (`React.lazy` + `Suspense`) and optimized WebP images
 - ♿ **Accessibility**: labelled icon buttons and alt text on images
 - 🔎 **SEO**: meta description, Open Graph and Twitter card tags
