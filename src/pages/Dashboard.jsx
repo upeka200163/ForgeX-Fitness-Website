@@ -14,6 +14,7 @@ import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid
 } from 'recharts';
 import { useChartTheme } from '../hooks/useChartTheme';
+import ProfileMenu from '../components/ProfileMenu';
 
 const WEIGHT_DATA = [
   { week: 'W1', weight: 82.5 },
@@ -105,7 +106,7 @@ const ALL_BADGES = [
 
 const Dashboard = () => {
   const chart = useChartTheme();
-  const { user, logout, updateBadges } = useAuth();
+  const { user, updateBadges } = useAuth();
   const [leaderboard, setLeaderboard] = useState([]);
 
   useEffect(() => {
@@ -406,12 +407,7 @@ const Dashboard = () => {
                 )}
               </AnimatePresence>
 
-              <div className="w-12 h-12 rounded-full border-2 border-primary/50 overflow-hidden shadow-[0_0_20px_rgba(211,165,35,0.2)]">
-                <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user?.name || 'Athlete'}`} alt="Profile" className="w-full h-full bg-white/5" />
-              </div>
-              <button onClick={() => { logout(); navigate('/'); }} className="w-12 h-12 rounded-full bg-white/5 border border-white/10 hover:bg-red-500/20 hover:border-red-500/50 hover:text-red-500 transition-all flex items-center justify-center">
-                <LogOut className="w-4 h-4" />
-              </button>
+              <ProfileMenu compact />
             </div>
           </div>
 
