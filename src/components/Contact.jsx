@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CONTACT } from '../constants/contact';
 import { useForm } from 'react-hook-form';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -30,6 +30,7 @@ const Contact = () => {
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors }
   } = useForm({
     defaultValues: {
@@ -40,6 +41,13 @@ const Contact = () => {
       message: ''
     }
   });
+
+  // "Explore" on a service card pre-selects that programme here.
+  useEffect(() => {
+    const onInterest = (e) => setValue('interest', e.detail?.value || '');
+    window.addEventListener('forgex:interest', onInterest);
+    return () => window.removeEventListener('forgex:interest', onInterest);
+  }, [setValue]);
 
   const onSubmit = async (data) => {
     setIsSubmitting(true);
