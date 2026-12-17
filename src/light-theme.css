@@ -19,6 +19,10 @@ html:not(.dark) .fx-app .bg-\[\#111\],
 html:not(.dark) .fx-app.bg-\[\#111\] { background-color: rgb(255 255 255); }
 html:not(.dark) .fx-app .bg-black,
 html:not(.dark) .fx-app.bg-black { background-color: rgb(246 244 238); }
+html:not(.dark) .fx-app .bg-black\/20,
+html:not(.dark) .fx-app.bg-black\/20 { background-color: rgb(22 24 29 / 0.024); }
+html:not(.dark) .fx-app .bg-black\/30,
+html:not(.dark) .fx-app.bg-black\/30 { background-color: rgb(22 24 29 / 0.036); }
 html:not(.dark) .fx-app .bg-black\/40,
 html:not(.dark) .fx-app.bg-black\/40 { background-color: rgb(22 24 29 / 0.048); }
 html:not(.dark) .fx-app .bg-black\/60,

@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { useChartTheme } from '../hooks/useChartTheme';
 import BodyMetrics from '../components/BodyMetrics';
+import HydrationTracker from '../components/HydrationTracker';
 
 const Progress = () => {
   const chart = useChartTheme();
@@ -164,6 +165,7 @@ const Progress = () => {
             </motion.div>
           </div>
 
+          <HydrationTracker />
           <BodyMetrics />
         </div>
       </div>
