@@ -5,8 +5,6 @@ html:not(.dark) .fx-app .accent-primary,
 html:not(.dark) .fx-app.accent-primary { accent-color: rgb(150 108 8); }
 html:not(.dark) .fx-app .bg-\[\#050505\],
 html:not(.dark) .fx-app.bg-\[\#050505\] { background-color: rgb(246 244 238); }
-html:not(.dark) .fx-app .bg-\[\#080808\],
-html:not(.dark) .fx-app.bg-\[\#080808\] { background-color: rgb(255 255 255); }
 html:not(.dark) .fx-app .bg-\[\#080808\]\/90,
 html:not(.dark) .fx-app.bg-\[\#080808\]\/90 { background-color: rgb(255 255 255 / 0.9); }
 html:not(.dark) .fx-app .bg-\[\#080808\]\/95,
@@ -25,6 +23,8 @@ html:not(.dark) .fx-app .bg-black\/30,
 html:not(.dark) .fx-app.bg-black\/30 { background-color: rgb(22 24 29 / 0.036); }
 html:not(.dark) .fx-app .bg-black\/40,
 html:not(.dark) .fx-app.bg-black\/40 { background-color: rgb(22 24 29 / 0.048); }
+html:not(.dark) .fx-app .bg-black\/50,
+html:not(.dark) .fx-app.bg-black\/50 { background-color: rgb(22 24 29 / 0.06); }
 html:not(.dark) .fx-app .bg-black\/60,
 html:not(.dark) .fx-app.bg-black\/60 { background-color: rgb(246 244 238 / 0.6); }
 html:not(.dark) .fx-app .bg-black\/80,
@@ -39,6 +39,8 @@ html:not(.dark) .fx-app .bg-white\/20,
 html:not(.dark) .fx-app.bg-white\/20 { background-color: rgb(22 24 29 / 0.1); }
 html:not(.dark) .fx-app .bg-white\/3,
 html:not(.dark) .fx-app.bg-white\/3 { background-color: rgb(255 255 255 / 0.72); }
+html:not(.dark) .fx-app .bg-white\/30,
+html:not(.dark) .fx-app.bg-white\/30 { background-color: rgb(22 24 29 / 0.1); }
 html:not(.dark) .fx-app .bg-white\/5,
 html:not(.dark) .fx-app.bg-white\/5 { background-color: rgb(255 255 255 / 0.72); }
 html:not(.dark) .fx-app .bg-white\/\[0\.02\],
@@ -65,27 +67,22 @@ html:not(.dark) .fx-app .focus\:bg-white\/\[0\.08\]:focus,
 html:not(.dark) .fx-app.focus\:bg-white\/\[0\.08\]:focus { background-color: rgb(255 255 255 / 0.72); }
 html:not(.dark) .fx-app .from-\[\#050505\],
 html:not(.dark) .fx-app.from-\[\#050505\] { --tw-gradient-from: rgb(246 244 238); }
+html:not(.dark) .fx-app .from-\[\#0e0e0e\],
+html:not(.dark) .fx-app.from-\[\#0e0e0e\] { --tw-gradient-from: rgb(255 255 255); }
 html:not(.dark) .fx-app .from-\[\#111\],
 html:not(.dark) .fx-app.from-\[\#111\] { --tw-gradient-from: rgb(255 255 255); }
+html:not(.dark) .fx-app .from-black\/70,
+html:not(.dark) .fx-app.from-black\/70 { --tw-gradient-from: rgb(246 244 238 / 0.7); }
 html:not(.dark) .fx-app .from-black\/95,
 html:not(.dark) .fx-app.from-black\/95 { --tw-gradient-from: rgb(246 244 238 / 0.95); }
-html:not(.dark) .fx-app .from-white\/10,
-html:not(.dark) .fx-app.from-white\/10 { --tw-gradient-from: rgb(22 24 29 / 0.06); }
-html:not(.dark) .fx-app .from-white\/\[0\.05\],
-html:not(.dark) .fx-app.from-white\/\[0\.05\] { --tw-gradient-from: rgb(255 255 255 / 0.72); }
 html:not(.dark) .fx-app .from-white\/\[0\.08\],
 html:not(.dark) .fx-app.from-white\/\[0\.08\] { --tw-gradient-from: rgb(255 255 255 / 0.72); }
 html:not(.dark) .fx-app .group:focus-within .group-focus-within\:text-primary { color: rgb(150 108 8); }
-html:not(.dark) .fx-app .group:hover .group-hover\:bg-black\/20 { background-color: rgb(22 24 29 / 0.024); }
 html:not(.dark) .fx-app .group:hover .group-hover\:text-green-400 { color: rgb(21 128 61); }
 html:not(.dark) .fx-app .group:hover .group-hover\:text-primary { color: rgb(150 108 8); }
 html:not(.dark) .fx-app .group:hover .group-hover\:text-red-400 { color: rgb(220 38 38); }
 html:not(.dark) .fx-app .group:hover .group-hover\:text-white { color: rgb(22 24 29); }
 html:not(.dark) .fx-app .group:hover .group-hover\:text-white\/70 { color: rgb(22 24 29 / 0.805); }
-html:not(.dark) .fx-app .group:hover .group-hover\:text-white\/80 { color: rgb(22 24 29 / 0.87); }
-html:not(.dark) .fx-app .group:hover .group-hover\:text-white\/\[0\.06\] { color: rgb(22 24 29 / 0.389); }
-html:not(.dark) .fx-app .hover\:bg-black\/80:hover,
-html:not(.dark) .fx-app.hover\:bg-black\/80:hover { background-color: rgb(246 244 238 / 0.8); }
 html:not(.dark) .fx-app .hover\:bg-white\/10:hover,
 html:not(.dark) .fx-app.hover\:bg-white\/10:hover { background-color: rgb(22 24 29 / 0.06); }
 html:not(.dark) .fx-app .hover\:bg-white\/20:hover,
@@ -94,14 +91,16 @@ html:not(.dark) .fx-app .hover\:bg-white\/5:hover,
 html:not(.dark) .fx-app.hover\:bg-white\/5:hover { background-color: rgb(255 255 255 / 0.72); }
 html:not(.dark) .fx-app .hover\:bg-white\/\[0\.06\]:hover,
 html:not(.dark) .fx-app.hover\:bg-white\/\[0\.06\]:hover { background-color: rgb(255 255 255 / 0.72); }
-html:not(.dark) .fx-app .hover\:bg-white\/\[0\.08\]:hover,
-html:not(.dark) .fx-app.hover\:bg-white\/\[0\.08\]:hover { background-color: rgb(255 255 255 / 0.72); }
 html:not(.dark) .fx-app .hover\:border-white\/20:hover,
 html:not(.dark) .fx-app.hover\:border-white\/20:hover { border-color: rgb(22 24 29 / 0.24); }
+html:not(.dark) .fx-app .hover\:border-white\/25:hover,
+html:not(.dark) .fx-app.hover\:border-white\/25:hover { border-color: rgb(22 24 29 / 0.295); }
 html:not(.dark) .fx-app .hover\:border-white\/30:hover,
 html:not(.dark) .fx-app.hover\:border-white\/30:hover { border-color: rgb(22 24 29 / 0.35); }
 html:not(.dark) .fx-app .hover\:text-primary:hover,
 html:not(.dark) .fx-app.hover\:text-primary:hover { color: rgb(150 108 8); }
+html:not(.dark) .fx-app .hover\:text-red-300:hover,
+html:not(.dark) .fx-app.hover\:text-red-300:hover { color: rgb(220 38 38); }
 html:not(.dark) .fx-app .hover\:text-red-400:hover,
 html:not(.dark) .fx-app.hover\:text-red-400:hover { color: rgb(220 38 38); }
 html:not(.dark) .fx-app .hover\:text-red-500:hover,
@@ -112,6 +111,8 @@ html:not(.dark) .fx-app .placeholder-white\/20::placeholder,
 html:not(.dark) .fx-app.placeholder-white\/20::placeholder { color: rgb(22 24 29 / 0.48); }
 html:not(.dark) .fx-app .placeholder-white\/25::placeholder,
 html:not(.dark) .fx-app.placeholder-white\/25::placeholder { color: rgb(22 24 29 / 0.512); }
+html:not(.dark) .fx-app .placeholder\:text-white\/30::placeholder,
+html:not(.dark) .fx-app.placeholder\:text-white\/30::placeholder { color: rgb(22 24 29 / 0.545); }
 html:not(.dark) .fx-app .text-amber-400,
 html:not(.dark) .fx-app.text-amber-400 { color: rgb(180 83 9); }
 html:not(.dark) .fx-app .text-amber-500,
@@ -134,16 +135,12 @@ html:not(.dark) .fx-app .text-primary\/40,
 html:not(.dark) .fx-app.text-primary\/40 { color: rgb(150 108 8 / 0.4); }
 html:not(.dark) .fx-app .text-primary\/70,
 html:not(.dark) .fx-app.text-primary\/70 { color: rgb(150 108 8 / 0.7); }
-html:not(.dark) .fx-app .text-primary\/80,
-html:not(.dark) .fx-app.text-primary\/80 { color: rgb(150 108 8 / 0.8); }
 html:not(.dark) .fx-app .text-purple-500,
 html:not(.dark) .fx-app.text-purple-500 { color: rgb(147 51 234); }
 html:not(.dark) .fx-app .text-red-400,
 html:not(.dark) .fx-app.text-red-400 { color: rgb(220 38 38); }
 html:not(.dark) .fx-app .text-red-500,
 html:not(.dark) .fx-app.text-red-500 { color: rgb(220 38 38); }
-html:not(.dark) .fx-app .text-red-500\/60,
-html:not(.dark) .fx-app.text-red-500\/60 { color: rgb(220 38 38 / 0.6); }
 html:not(.dark) .fx-app .text-white,
 html:not(.dark) .fx-app.text-white { color: rgb(22 24 29); }
 html:not(.dark) .fx-app .text-white\/10,
@@ -164,22 +161,22 @@ html:not(.dark) .fx-app .text-white\/70,
 html:not(.dark) .fx-app.text-white\/70 { color: rgb(22 24 29 / 0.805); }
 html:not(.dark) .fx-app .text-white\/80,
 html:not(.dark) .fx-app.text-white\/80 { color: rgb(22 24 29 / 0.87); }
-html:not(.dark) .fx-app .text-white\/\[0\.02\],
-html:not(.dark) .fx-app.text-white\/\[0\.02\] { color: rgb(22 24 29 / 0.363); }
+html:not(.dark) .fx-app .text-yellow-400,
+html:not(.dark) .fx-app.text-yellow-400 { color: rgb(161 98 7); }
 html:not(.dark) .fx-app .text-yellow-500,
 html:not(.dark) .fx-app.text-yellow-500 { color: rgb(161 98 7); }
 html:not(.dark) .fx-app .to-amber-200,
 html:not(.dark) .fx-app.to-amber-200 { --tw-gradient-to: rgb(176 124 12); }
 html:not(.dark) .fx-app .to-black,
 html:not(.dark) .fx-app.to-black { --tw-gradient-to: rgb(246 244 238); }
-html:not(.dark) .fx-app .to-white\/5,
-html:not(.dark) .fx-app.to-white\/5 { --tw-gradient-to: rgb(255 255 255 / 0.72); }
 html:not(.dark) .fx-app .to-white\/\[0\.02\],
 html:not(.dark) .fx-app.to-white\/\[0\.02\] { --tw-gradient-to: rgb(255 255 255 / 0.72); }
 html:not(.dark) .fx-app .via-\[\#050505\],
 html:not(.dark) .fx-app.via-\[\#050505\] { --tw-gradient-via: rgb(246 244 238); }
 html:not(.dark) .fx-app .via-\[\#111\],
 html:not(.dark) .fx-app.via-\[\#111\] { --tw-gradient-via: rgb(255 255 255); }
+html:not(.dark) .fx-app .via-black\/10,
+html:not(.dark) .fx-app.via-black\/10 { --tw-gradient-via: rgb(22 24 29 / 0.012); }
 html:not(.dark) .fx-app .via-black\/20,
 html:not(.dark) .fx-app.via-black\/20 { --tw-gradient-via: rgb(22 24 29 / 0.024); }
 html:not(.dark) .fx-app .via-black\/30,
