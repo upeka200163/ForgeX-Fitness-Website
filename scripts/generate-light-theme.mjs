@@ -143,6 +143,7 @@ for (const token of [...tokens].sort()) {
   let unsupported = false;
   for (const v of variants) {
     if (PSEUDO.includes(v)) suffix += `:${v}`;
+    else if (v === 'placeholder') suffix += '::placeholder';
     else if (v === 'group-hover') prefix = '.group:hover ';
     else if (v === 'group-focus-within') prefix = '.group:focus-within ';
     else if (BREAKPOINTS[v]) media = BREAKPOINTS[v];
