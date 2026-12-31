@@ -15,6 +15,9 @@ import {
 } from 'recharts';
 import { useChartTheme } from '../hooks/useChartTheme';
 import ProfileMenu from '../components/ProfileMenu';
+import TrainingSchedule from '../components/TrainingSchedule';
+import { useBookings } from '../hooks/useBookings';
+import { countUpcomingBooked, dayLabel, toKey, upcomingSessions } from '../utils/classSchedule';
 
 const WEIGHT_DATA = [
   { week: 'W1', weight: 82.5 },
@@ -62,13 +65,6 @@ const INTELLIGENCE_CARDS = [
     color: "text-amber-400",
     image: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?q=80&w=600"
   }
-];
-
-const UPCOMING_SESSIONS = [
-  { id: 1, title: 'Yoga Flow', time: '07:00', instructor: 'Dilini', location: 'Zen Room', day: 5 }, // Today (Friday)
-  { id: 2, title: 'Crossfit WOD', time: '17:00', instructor: 'Roshan', location: 'Main Floor', day: 6 }, // Tomorrow (Saturday)
-  { id: 3, title: 'HIIT Extreme', time: '18:00', instructor: 'Kasun', location: 'Studio A', day: 1 }, // Monday
-  { id: 4, title: 'Core Power', time: '19:15', instructor: 'Chaminda', location: 'Studio B', day: 3 } // Wednesday
 ];
 
 const ActivityRings = () => (
@@ -168,12 +164,7 @@ const Dashboard = () => {
   const [isSyncing, setIsSyncing] = React.useState(false);
   const [livePulse, setLivePulse] = React.useState(72);
   const [workoutTimer, setWorkoutTimer] = React.useState(0);
-  const [joinedSessions, setJoinedSessions] = React.useState({ 3: true });
-  const [reminders, setReminders] = React.useState({ 3: true });
-  const [confirmingSessionId] = React.useState(null);
   const [isCalendarOpen, setIsCalendarOpen] = React.useState(false);
-  const [isFullScheduleOpen, setIsFullScheduleOpen] = React.useState(false);
-  const [viewDate, setViewDate] = React.useState(new Date(2026, 4, 1)); // Default to May 2026
 
   const { updateStats } = useAuth();
 
@@ -281,12 +272,13 @@ const Dashboard = () => {
     setIsCheckedIn(!isCheckedIn);
   };
 
-  const toggleJoin = (sessionId) => {
-    setJoinedSessions(prev => ({ ...prev, [sessionId]: !prev[sessionId] }));
-  };
-
-  const toggleReminder = (id) => {
-    setReminders(prev => ({ ...prev, [id]: !prev[id] }));
+  // Real bookings, shared with the Classes page.
+  const { bookings, setBookings } = useBookings();
+  const quickSessions = upcomingSessions(bookings, { limit: 3 });
+  const bookedCount = countUpcomingBooked(bookings);
+  const toggleReminder = (key) => {
+    const current = bookings[key];
+    if (current) setBookings({ ...bookings, [key]: { ...current, reminder: current.reminder ? 0 : 15 } });
   };
 
   if (!user) return null;
@@ -318,9 +310,9 @@ const Dashboard = () => {
                 className={`w-12 h-12 rounded-full border transition-all flex items-center justify-center relative z-20 ${isCalendarOpen ? 'bg-primary border-primary text-black' : 'bg-white/5 border-white/10 hover:border-primary/50 text-white'}`}
               >
                 <Calendar className="w-5 h-5" />
-                {Object.keys(joinedSessions).filter(k => joinedSessions[k]).length > 0 && (
-                  <div className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-[#050505] flex items-center justify-center text-[8px] font-bold">
-                    {Object.keys(joinedSessions).filter(k => joinedSessions[k]).length}
+                {bookedCount > 0 && (
+                  <div className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-[#050505] flex items-center justify-center text-[8px] font-bold text-white">
+                    {bookedCount}
                   </div>
                 )}
               </button>
@@ -354,47 +346,55 @@ const Dashboard = () => {
                       </div>
 
                       <div className="space-y-4">
-                        {UPCOMING_SESSIONS.map((session) => (
-                          <div key={session.id} className="p-5 rounded-[2rem] bg-white/[0.03] border border-white/5 hover:bg-white/[0.06] transition-all group">
-                            <div className="flex justify-between items-start mb-4">
-                              <div>
-                                <h5 className="font-heading text-base uppercase text-white tracking-tight group-hover:text-primary transition-colors">{session.title}</h5>
-                                <div className="flex items-center gap-2 mt-1">
-                                  <Clock className="w-3 h-3 text-primary" />
-                                  <span className="text-[10px] text-white/40 font-bold uppercase">{session.time}</span>
+                        {quickSessions.map(({ key, date, cls, booking }) => {
+                          const isBooked = booking?.type === 'booked';
+                          const target = `/classes?date=${toKey(date)}${!booking && cls.spotsLeft > 0 ? `&book=${cls.id}` : ''}`;
+                          return (
+                            <div key={key} className="p-5 rounded-[2rem] bg-white/[0.03] border border-white/5 hover:bg-white/[0.06] transition-all group">
+                              <div className="flex justify-between items-start mb-4">
+                                <div>
+                                  <h5 className="font-heading text-base uppercase text-white tracking-tight group-hover:text-primary transition-colors">{cls.title}</h5>
+                                  <div className="flex items-center gap-2 mt-1">
+                                    <Clock className="w-3 h-3 text-primary" />
+                                    <span className="text-[10px] text-white/40 font-bold uppercase">{dayLabel(date)} · {cls.start}</span>
+                                  </div>
+                                </div>
+                                <div className="text-[9px] text-white/20 font-bold uppercase tracking-widest bg-black/40 px-3 py-1 rounded-full border border-white/5">
+                                  {cls.location}
                                 </div>
                               </div>
-                              <div className="text-[9px] text-white/20 font-bold uppercase tracking-widest bg-black/40 px-3 py-1 rounded-full border border-white/5">
-                                {session.location}
+
+                              <div className="flex gap-2">
+                                <Link
+                                  to={target}
+                                  onClick={() => setIsCalendarOpen(false)}
+                                  className={`flex-1 py-3 rounded-xl text-center text-[9px] font-bold uppercase tracking-widest transition-all ${isBooked
+                                      ? 'bg-green-500/20 text-green-500 border border-green-500/30'
+                                      : 'bg-white/5 text-white/50 border border-white/10 hover:bg-white/10 hover:text-white'
+                                    }`}
+                                >
+                                  {isBooked ? 'Booked' : booking ? 'Waitlisted' : cls.spotsLeft === 0 ? 'Join waitlist' : 'Book class'}
+                                </Link>
+
+                                {isBooked && (
+                                  <button
+                                    type="button"
+                                    onClick={() => toggleReminder(key)}
+                                    aria-pressed={Boolean(booking.reminder)}
+                                    className={`px-4 py-3 rounded-xl transition-all ${booking.reminder
+                                        ? 'bg-primary text-black shadow-[0_0_20px_rgba(211,165,35,0.3)]'
+                                        : 'bg-white/5 text-white/30 border border-white/10 hover:bg-white/10 hover:text-white'
+                                      }`}
+                                    title="Toggle reminder"
+                                    aria-label={`Toggle reminder for ${cls.title}`}
+                                  >
+                                    <BellRing className="w-4 h-4" />
+                                  </button>
+                                )}
                               </div>
                             </div>
-
-                            <div className="flex gap-2">
-                              <button
-                                onClick={(e) => { e.stopPropagation(); toggleJoin(session.id); }}
-                                className={`flex-1 py-3 rounded-xl text-[9px] font-bold uppercase tracking-widest transition-all ${joinedSessions[session.id]
-                                    ? 'bg-green-500/20 text-green-500 border border-green-500/30 shadow-[0_0_20px_rgba(34,197,94,0.1)]'
-                                    : 'bg-white/5 text-white/50 border border-white/10 hover:bg-white/10 hover:text-white'
-                                  }`}
-                              >
-                                {joinedSessions[session.id] ? 'Joined' : 'Join Class'}
-                              </button>
-
-                              {joinedSessions[session.id] && (
-                                <button
-                                  onClick={(e) => { e.stopPropagation(); toggleReminder(session.id); }}
-                                  className={`px-4 py-3 rounded-xl transition-all ${reminders[session.id]
-                                      ? 'bg-primary text-black shadow-[0_0_20px_rgba(211,165,35,0.3)]'
-                                      : 'bg-white/5 text-white/30 border border-white/10 hover:bg-white/10 hover:text-white'
-                                    }`}
-                                  title="Set Reminder"
-                                >
-                                  <BellRing className="w-4 h-4" />
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
 
                       <div className="mt-8 pt-6 border-t border-white/5 text-center">
@@ -652,74 +652,7 @@ const Dashboard = () => {
                 </div>
               </motion.div>
 
-              {/* MOVED & REDESIGNED: Upcoming Sessions Widget */}
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="bg-gradient-to-br from-white/[0.08] to-white/[0.02] border border-white/10 rounded-[3rem] p-10 backdrop-blur-xl relative overflow-hidden"
-              >
-                <div className="flex justify-between items-center mb-10">
-                  <div className="flex flex-col gap-1">
-                    <h3 className="font-heading text-2xl tracking-widest uppercase text-white">Your Training Schedule</h3>
-                    <span className="text-[10px] font-bold text-white/20 uppercase tracking-[0.3em]">May 2026 Protocol</span>
-                  </div>
-                  <Link
-                    to="/classes"
-                    className="flex items-center gap-4 bg-white/5 border border-white/10 px-6 py-3 rounded-2xl text-[10px] font-bold text-white/40 uppercase tracking-widest hover:bg-primary hover:text-black hover:border-primary transition-all group"
-                  >
-                    Manage Sessions <Calendar className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                  </Link>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {UPCOMING_SESSIONS.map((session) => {
-                    const sessionDayLabel = (session.day === new Date().getDay()) ? 'TODAY' : 
-                                           (session.day === (new Date().getDay() + 1) % 7) ? 'TOMORROW' : 
-                                           ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'][session.day];
-                    const isToday = sessionDayLabel === 'TODAY';
-                    const isJoined = joinedSessions[session.id];
-
-                    return (
-                      <div 
-                        key={session.id} 
-                        className={`p-8 rounded-[2.5rem] border transition-all duration-500 group flex flex-col justify-between ${
-                          isToday 
-                            ? 'bg-primary/5 border-primary/30 shadow-[0_0_40px_rgba(211,165,35,0.1)]' 
-                            : 'bg-white/[0.03] border-white/5 hover:bg-white/[0.06] hover:border-white/20'
-                        }`}
-                      >
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <div className="flex items-center gap-3 mb-2">
-                              <h4 className={`font-heading text-2xl uppercase tracking-tight transition-colors ${
-                                isToday ? 'text-white' : 'text-white/80 group-hover:text-white'
-                              }`}>
-                                {session.title}
-                              </h4>
-                              {isJoined && (
-                                <div className="w-2.5 h-2.5 rounded-full bg-green-500 shadow-[0_0_15px_rgba(34,197,94,0.5)] animate-pulse" />
-                              )}
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <span className={`text-[12px] font-black uppercase tracking-[0.2em] ${
-                                isToday ? 'text-primary' : 'text-white/20'
-                              }`}>
-                                {sessionDayLabel} • {session.time}
-                              </span>
-                            </div>
-                          </div>
-                          <Link 
-                            to="/classes"
-                            className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white/20 hover:text-primary hover:border-primary/50 transition-all shadow-xl"
-                          >
-                            <ChevronRight className="w-6 h-6" />
-                          </Link>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </motion.div>
+              <TrainingSchedule />
 
             </div>
 
@@ -896,192 +829,6 @@ const Dashboard = () => {
           </div>
 
           {/* Forge Interactive Calendar Modal */}
-          <AnimatePresence>
-            {isFullScheduleOpen && (
-              <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 md:p-8">
-                <motion.div
-                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                  onClick={() => setIsFullScheduleOpen(false)}
-                  className="absolute inset-0 bg-black/90 backdrop-blur-2xl"
-                />
-
-                <motion.div
-                  initial={{ scale: 0.9, opacity: 0, y: 40 }}
-                  animate={{ scale: 1, opacity: 1, y: 0 }}
-                  exit={{ scale: 0.9, opacity: 0, y: 40 }}
-                  transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                  className="relative w-full max-w-[1600px] max-h-[92vh] overflow-y-auto bg-[#080808] border border-white/10 rounded-[4rem] p-10 md:p-16 shadow-[0_40px_100px_rgba(0,0,0,0.9)] scrollbar-hide"
-                >
-                  {/* Modal Header */}
-                  <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12 relative">
-                    <div className="z-10">
-                      <div className="flex items-center gap-4 mb-3">
-                        <div className="w-12 h-12 rounded-2xl bg-primary/20 flex items-center justify-center">
-                          <Calendar className="w-6 h-6 text-primary" />
-                        </div>
-                        <h3 className="font-heading text-3xl md:text-4xl tracking-tighter uppercase text-white">Forge Master Schedule</h3>
-                      </div>
-                      <p className="text-white/40 text-[10px] md:text-xs font-bold uppercase tracking-[0.3em] ml-1">
-                        Viewing {viewDate.toLocaleString('default', { month: 'long' })} {viewDate.getFullYear()}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-6 z-10">
-                      <div className="flex items-center gap-4 bg-white/5 px-6 py-3 rounded-2xl border border-white/5">
-                        <button
-                          onClick={() => setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1))}
-                          className="text-white/40 hover:text-primary transition-colors"
-                        >
-                          <ChevronLeft className="w-5 h-5" />
-                        </button>
-                        <span className="font-heading text-lg uppercase tracking-widest text-white px-4 min-w-[180px] text-center">
-                          {viewDate.toLocaleString('default', { month: 'long' })} {viewDate.getFullYear()}
-                        </span>
-                        <button
-                          onClick={() => setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1))}
-                          className="text-white/40 hover:text-primary transition-colors"
-                        >
-                          <ChevronRightIcon className="w-5 h-5" />
-                        </button>
-                      </div>
-
-                      <button
-                        onClick={() => setIsFullScheduleOpen(false)}
-                        className="w-14 h-14 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white hover:bg-red-500 hover:border-red-500 transition-all group"
-                      >
-                        <Plus className="w-7 h-7 rotate-45 group-hover:scale-110 transition-transform" />
-                      </button>
-                    </div>
-
-                    {/* Background Glow */}
-                    <div className="absolute -top-20 -left-20 w-64 h-64 bg-primary/5 blur-[100px] rounded-full pointer-events-none" />
-                  </div>
-
-                  {/* Grid Layout */}
-                  <div className="grid grid-cols-7 gap-4 md:gap-8 mt-4">
-                    {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-                      <div key={day} className="text-center py-8 text-[12px] font-black uppercase tracking-[0.5em] text-primary/80 border-b-2 border-primary/20 bg-primary/5 rounded-t-3xl mb-2">{day}</div>
-                    ))}
-
-                    {(() => {
-                      const year = viewDate.getFullYear();
-                      const month = viewDate.getMonth();
-                      const daysInMonth = new Date(year, month + 1, 0).getDate();
-                      const startDay = new Date(year, month, 1).getDay();
-                      const totalSlots = 42;
-
-                      return Array.from({ length: totalSlots }).map((_, i) => {
-                        const dayNum = i - startDay + 1;
-                        const sessionDate = new Date(year, month, dayNum);
-                        const isToday = new Date().toDateString() === sessionDate.toDateString();
-                        const isPast = sessionDate < new Date() && !isToday;
-
-                        const isMay = month === 4;
-                        const isApril = month === 3;
-                        const classData = (isMay || isApril) ? UPCOMING_SESSIONS.find(s => s.day === (i % 7)) : null;
-                        const isValidDay = dayNum > 0 && dayNum <= daysInMonth;
-
-                        return (
-                          <div
-                            key={i}
-                            className={`min-h-[180px] p-4 rounded-[3rem] border-2 transition-all duration-500 relative group ${isValidDay
-                                ? 'bg-gradient-to-br from-white/[0.05] to-transparent border-white/5 hover:border-primary/40 hover:bg-white/[0.08] hover:shadow-[0_20px_50px_rgba(0,0,0,0.5)]'
-                                : 'opacity-0 pointer-events-none'
-                              } ${isToday ? 'border-primary bg-primary/10 shadow-[0_0_40px_rgba(211,165,35,0.2)] scale-[1.02] z-10' : ''} ${confirmingSessionId === (classData?.id) ? 'z-[100]' : ''
-                              }`}
-                          >
-                            {isValidDay && (
-                              <>
-                                <div className="flex justify-between items-start mb-4">
-                                  <span className={`text-xl font-heading leading-none ${isToday ? 'text-primary scale-125' : 'text-white/40 group-hover:text-white/80'} transition-all`}>
-                                    {dayNum}
-                                  </span>
-                                  {isToday && (
-                                    <div className="px-3 py-1 rounded-full bg-primary text-black text-[8px] font-black uppercase tracking-widest animate-pulse">Today</div>
-                                  )}
-                                </div>
-
-                                {classData && (
-                                  <div className="mt-4 space-y-4">
-                                    <motion.div
-                                      whileHover={!isPast ? { y: -5 } : {}}
-                                      className={`p-4 rounded-[2rem] border transition-all shadow-xl backdrop-blur-md relative ${isPast
-                                          ? 'bg-black/40 border-white/5 opacity-60'
-                                          : 'bg-gradient-to-br from-white/10 to-white/5 border-white/10 group-hover:border-primary/50'
-                                        }`}
-                                    >
-                                      {/* Mini Bell Icon (Top Right Corner) */}
-                                      {reminders[classData.id] && (
-                                        <div className="absolute top-4 right-4 w-6 h-6 rounded-lg bg-primary/20 flex items-center justify-center text-primary shadow-[0_0_10px_rgba(211,165,35,0.3)] animate-bounce-slow">
-                                          <BellRing className="w-3 h-3" />
-                                        </div>
-                                      )}
-
-                                      <div className="text-[14px] font-heading text-white uppercase mb-2 leading-tight tracking-tight pr-8">{classData.title}</div>
-
-                                      <div className="flex items-center gap-2 text-[11px] text-white/30 font-black uppercase mb-5 tracking-widest">
-                                        <Clock className="w-3.5 h-3.5" /> {classData.time}
-                                      </div>
-
-                                      {isPast ? (
-                                        <div className="flex items-center gap-3 py-2">
-                                          {dayNum % 3 !== 0 ? (
-                                            <div className="flex items-center gap-2 text-green-500 font-black text-[12px] uppercase tracking-tighter">
-                                              <CheckCircle2 className="w-5 h-5" /> Attended
-                                            </div>
-                                          ) : (
-                                            <div className="flex items-center gap-2 text-red-500/60 font-black text-[12px] uppercase tracking-tighter">
-                                              <XCircle className="w-5 h-5" /> Missed
-                                            </div>
-                                          )}
-                                        </div>
-                                      ) : (
-                                        <div className="flex gap-3 w-full mt-6">
-                                          <button 
-                                            onClick={() => toggleJoin(classData.id)}
-                                            className={`flex-1 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] transition-all shadow-lg ${
-                                              joinedSessions[classData.id] 
-                                                ? 'bg-green-500/20 text-green-500 border border-green-500/30' 
-                                                : 'bg-white/10 text-white/60 border border-white/10 hover:bg-primary hover:text-black hover:border-primary'
-                                            }`}
-                                          >
-                                            {joinedSessions[classData.id] ? 'Joined' : 'Reserve Spot'}
-                                          </button>
-                                          
-                                          {joinedSessions[classData.id] && (
-                                            <button 
-                                              onClick={() => toggleReminder(classData.id)}
-                                              className={`w-12 flex items-center justify-center rounded-2xl transition-all shadow-lg ${
-                                                reminders[classData.id] 
-                                                  ? 'bg-primary text-black' 
-                                                  : 'bg-white/10 text-white/40 border border-white/10 hover:bg-white/20 hover:text-white'
-                                              }`}
-                                            >
-                                              <BellRing className="w-4 h-4" />
-                                            </button>
-                                          )}
-                                        </div>
-                                      )}
-                                    </motion.div>
-                                  </div>
-                                )}
-
-                                {/* Subtle background number */}
-                                <div className="absolute bottom-6 right-8 text-8xl font-black text-white/[0.02] pointer-events-none group-hover:text-white/[0.06] transition-colors uppercase italic tracking-tighter leading-none">
-                                  {dayNum}
-                                </div>
-                              </>
-                            )}
-                          </div>
-                        );
-                      });
-                    })()}
-                  </div>
-                </motion.div>
-              </div>
-            )}
-          </AnimatePresence>
-
           <AnimatePresence>
             {toast && (
               <motion.div
