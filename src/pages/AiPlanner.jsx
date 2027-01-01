@@ -184,6 +184,31 @@ export default function AiPlanner() {
               Built with the ForgeX smart planner
             </p>
           )}
+          {plan.profile && (
+            <ul aria-label="Your details" className="mx-auto mt-6 flex max-w-3xl flex-wrap justify-center gap-2">
+              {[
+                plan.profile.goal,
+                `${plan.profile.days} days / week`,
+                plan.profile.duration,
+                plan.profile.level,
+                plan.profile.equipment,
+                `${plan.profile.diet} diet`,
+                plan.profile.targetWeight ? `${plan.profile.weight} → ${plan.profile.targetWeight} kg` : `${plan.profile.weight} kg`,
+                plan.profile.timeline,
+                ...(plan.profile.allergies?.length ? [`No ${plan.profile.allergies.join(', ')}`] : []),
+              ].map((chip) => (
+                <li key={chip} className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-white/60">
+                  {chip}
+                </li>
+              ))}
+            </ul>
+          )}
+          {plan.insights && (
+            <p className="mx-auto mt-4 max-w-xl text-xs text-white/40">
+              Maintenance about {plan.insights.tdee} kcal. Your target is {plan.macros.calories} kcal
+              {plan.insights.weeklyChange ? ` (${plan.insights.weeklyChange > 0 ? '+' : '-'}${Math.abs(plan.insights.weeklyChange).toFixed(2)} kg per week)` : ' to maintain your weight'}.
+            </p>
+          )}
         </motion.div>
 
         {/* Macro summary pills */}
@@ -229,6 +254,9 @@ export default function AiPlanner() {
                   </div>
                   {day.isRest && <span className="bg-white/5 text-white/30 text-[10px] px-2 py-1 rounded-full tracking-widest">REST</span>}
                 </div>
+                {!day.isRest && day.warmup && (
+                  <p className="mb-1 text-[10px] leading-snug text-white/40"><span className="font-bold uppercase tracking-widest text-primary/70">Warm-up</span> {day.warmup}</p>
+                )}
                 {!day.isRest && (
                   <div className="space-y-2 mt-3">
                     {(day.exercises || []).map((ex, j) => (
@@ -237,10 +265,15 @@ export default function AiPlanner() {
                           <span className="text-white/80 text-xs font-medium">{ex.name}</span>
                           <span className="text-primary text-xs ml-2 shrink-0">{ex.sets}×{ex.reps}</span>
                         </div>
-                        {ex.notes && <div className="text-white/30 text-[10px] mt-0.5">{ex.notes}</div>}
+                        <div className="text-white/30 text-[10px] mt-0.5">
+                          {ex.rest && `Rest ${ex.rest}`}{ex.rest && ex.notes ? ' · ' : ''}{ex.notes}
+                        </div>
                       </div>
                     ))}
                   </div>
+                )}
+                {!day.isRest && day.cooldown && (
+                  <p className="mt-3 border-t border-white/5 pt-2 text-[10px] leading-snug text-white/40"><span className="font-bold uppercase tracking-widest text-primary/70">Cool-down</span> {day.cooldown}</p>
                 )}
               </motion.div>
             ))}

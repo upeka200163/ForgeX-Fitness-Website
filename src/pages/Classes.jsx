@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Calendar as CalendarIcon,
   CalendarCheck,
@@ -17,85 +17,49 @@ import {
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Sidebar from '../components/Sidebar';
-import { useAuth } from '../context/AuthContext';
-
-// ----------------------------------------------------------------- data
-const COACHES = {
-  'Kasun Perera': 'https://api.dicebear.com/7.x/avataaars/svg?seed=Kasun',
-  'Chaminda Silva': 'https://api.dicebear.com/7.x/avataaars/svg?seed=Chaminda',
-  'Dilini Jayawardena': 'https://api.dicebear.com/7.x/avataaars/svg?seed=Dilini',
-  'Roshan Fernando': 'https://api.dicebear.com/7.x/avataaars/svg?seed=Roshan',
-  'Amila Wijesinghe': 'https://api.dicebear.com/7.x/avataaars/svg?seed=Amila',
-};
-
-const CLASSES = {
-  hiit: { id: 'hiit', title: 'HIIT Extreme', start: '18:00', end: '19:00', coaches: ['Kasun Perera', 'Amila Wijesinghe'], location: 'Studio A', capacity: 20, spotsLeft: 5, accent: 'bg-red-500' },
-  core: { id: 'core', title: 'Core Power', start: '19:15', end: '20:00', coaches: ['Chaminda Silva', 'Roshan Fernando'], location: 'Studio B', capacity: 15, spotsLeft: 0, accent: 'bg-primary' },
-  yoga: { id: 'yoga', title: 'Yoga Flow', start: '07:00', end: '08:00', coaches: ['Dilini Jayawardena'], location: 'Zen Room', capacity: 25, spotsLeft: 12, accent: 'bg-blue-500' },
-  wod: { id: 'wod', title: 'Crossfit WOD', start: '17:00', end: '18:00', coaches: ['Roshan Fernando', 'Kasun Perera'], location: 'Main Floor', capacity: 12, spotsLeft: 2, accent: 'bg-orange-500' },
-};
-
-// Weekly timetable, indexed by JS weekday (0 = Sunday).
-const TIMETABLE = {
-  0: ['yoga'],
-  1: ['hiit', 'core', 'yoga'],
-  2: ['wod', 'core'],
-  3: ['hiit', 'yoga', 'wod'],
-  4: ['core', 'wod'],
-  5: ['hiit', 'core', 'yoga', 'wod'],
-  6: ['yoga', 'hiit'],
-};
-
-const REMINDER_OPTIONS = [
-  { value: 0, label: 'Off' },
-  { value: 15, label: '15 min' },
-  { value: 30, label: '30 min' },
-  { value: 60, label: '1 hour' },
-];
-
-// ----------------------------------------------------------------- date helpers
-const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-const toKey = (d) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const sameDay = (a, b) => toKey(a) === toKey(b);
-// Monday-first start of week
-const startOfWeek = (d) => addDays(startOfDay(d), -((d.getDay() + 6) % 7));
-const fmtLong = (d) => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-const fmtShort = (d) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-const sessionsFor = (date) => (TIMETABLE[date.getDay()] || []).map((id) => CLASSES[id]);
+import { useBookings } from '../hooks/useBookings';
+import {
+  CLASSES,
+  COACHES,
+  REMINDER_OPTIONS,
+  addDays,
+  bookingKey,
+  fmtLong,
+  fmtShort,
+  fromKey,
+  sameDay,
+  sessionsFor,
+  startOfDay,
+  startOfWeek,
+  toKey,
+} from '../utils/classSchedule';
 
 // ----------------------------------------------------------------- component
 const Classes = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const { bookings, setBookings } = useBookings();
   const today = useMemo(() => startOfDay(new Date()), []);
-  const storageKey = `forgex_bookings_${user?.id || 'guest'}`;
 
-  const [selected, setSelected] = useState(today);
+  // Deep links from the dashboard: /classes?date=YYYY-MM-DD&book=hiit
+  const linkedDate = fromKey(searchParams.get('date'));
+  const initialDate = linkedDate && linkedDate >= today ? linkedDate : today;
+
+  const [selected, setSelected] = useState(initialDate);
   const [coachChoice, setCoachChoice] = useState({});
   const [calendarOpen, setCalendarOpen] = useState(false);
-  const [calendarMonth, setCalendarMonth] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
-  const [confirming, setConfirming] = useState(null); // { cls, key }
+  const [calendarMonth, setCalendarMonth] = useState(new Date(initialDate.getFullYear(), initialDate.getMonth(), 1));
+  const [confirming, setConfirming] = useState(() => {
+    const cls = CLASSES[searchParams.get('book')];
+    if (!cls || !linkedDate || linkedDate < today) return null;
+    const offered = sessionsFor(linkedDate).some((c) => c.id === cls.id);
+    const key = bookingKey(linkedDate, cls);
+    return offered && cls.spotsLeft > 0 && !bookings[key] ? { cls, key } : null;
+  });
   const [reminder, setReminder] = useState(15);
   const [toast, setToast] = useState('');
-  const [bookings, setBookings] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
-      return saved && typeof saved === 'object' ? saved : {};
-    } catch {
-      return {};
-    }
-  });
 
-  const persist = (next) => {
-    setBookings(next);
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
-    } catch {
-      // Storage unavailable: bookings still work for this session.
-    }
-  };
+  const persist = setBookings;
 
   const showToast = (message) => {
     setToast(message);
@@ -113,7 +77,7 @@ const Classes = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const keyFor = (date, cls) => `${toKey(date)}|${cls.id}`;
+  const keyFor = bookingKey;
   const weekStart = startOfWeek(selected);
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const daySessions = sessionsFor(selected);
